@@ -5,6 +5,11 @@ on:
   pull_request:
     types: [ opened, synchronize ]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      skip-coverage-publish:
+        type: boolean
+        default: false
 
 jobs:
   test:
@@ -79,7 +84,7 @@ jobs:
 
       - name: 📤 Publish coverage report to GitHub Pages
         uses: JamesIves/github-pages-deploy-action@v4
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && !inputs.skip-coverage-publish
         with:
           branch: gh-pages
           folder: target/site/jacoco
