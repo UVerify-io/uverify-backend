@@ -121,10 +121,6 @@ Uverify Backend,io.uverify.backend.filter,RateLimitFilter,37,80,4,6,9,20,5,6,1,5
 Uverify Backend,io.uverify.backend.entity,StateDatumEntity,0,58,0,0,0,19,0,3,0,3
 Uverify Backend,io.uverify.backend.entity,BootstrapDatumEntity,18,87,0,0,4,29,1,5,1,5
 Uverify Backend,io.uverify.backend.entity,UVerifyCertificateEntity,0,18,0,0,0,7,0,1,0,1
-Uverify Backend,io.uverify.backend.extension.validators.fractionized,FractionizedDatum,174,0,10,0,37,0,10,0,5,0
-Uverify Backend,io.uverify.backend.extension.validators.fractionized,FractionizedConfig,84,0,0,0,18,0,5,0,5,0
-Uverify Backend,io.uverify.backend.extension.validators.fractionized,FractionizedDatum.FHead,45,0,2,0,5,0,3,0,2,0
-Uverify Backend,io.uverify.backend.extension.validators.fractionized,FractionizedDatum.FNode,148,0,6,0,23,0,8,0,5,0
 Uverify Backend,io.uverify.backend.extension.dto.aymvision,CourseStateRequest,12,0,0,0,1,0,1,0,1,0
 Uverify Backend,io.uverify.backend.extension.dto.aymvision,CompletionCertificate,9,0,0,0,1,0,1,0,1,0
 Uverify Backend,io.uverify.backend.extension.dto.aymvision,CheckoutInfo,15,0,0,0,1,0,1,0,1,0
@@ -133,6 +129,10 @@ Uverify Backend,io.uverify.backend.extension.dto.aymvision,ChallengeRequest,6,0,
 Uverify Backend,io.uverify.backend.extension.dto.aymvision,ContentOwnershipDto,6,0,0,0,1,0,1,0,1,0
 Uverify Backend,io.uverify.backend.extension.dto.aymvision,ContentItemDto,22,0,0,0,2,0,2,0,2,0
 Uverify Backend,io.uverify.backend.extension.dto.aymvision,RedeemResult,9,0,0,0,1,0,1,0,1,0
+Uverify Backend,io.uverify.backend.extension.validators.fractionized,FractionizedDatum,174,0,10,0,37,0,10,0,5,0
+Uverify Backend,io.uverify.backend.extension.validators.fractionized,FractionizedConfig,84,0,0,0,18,0,5,0,5,0
+Uverify Backend,io.uverify.backend.extension.validators.fractionized,FractionizedDatum.FHead,45,0,2,0,5,0,3,0,2,0
+Uverify Backend,io.uverify.backend.extension.validators.fractionized,FractionizedDatum.FNode,148,0,6,0,23,0,8,0,5,0
 Uverify Backend,io.uverify.backend.exception,UVerifyTransactionException,0,10,0,0,0,4,0,2,0,2
 Uverify Backend,io.uverify.backend.extension.dto,SocialHub,311,135,12,6,70,40,13,19,6,17
 Uverify Backend,io.uverify.backend.util,UpdatePolicyResolver.PolicyMode,1,57,0,2,1,5,0,3,0,2
