@@ -58,7 +58,7 @@
         <version.yano>0.1.0-pre15</version.yano>
         <version.scalus-bloxbean-cardano-client-lib>1.1.1</version.scalus-bloxbean-cardano-client-lib>
         <version.zxing>3.5.3</version.zxing>
-        <version.postgres>42.7.7</version.postgres>
+        <version.postgres>42.7.12</version.postgres>
         <version.bucket4j>8.10.1</version.bucket4j>
     </properties>
 
