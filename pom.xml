@@ -317,7 +317,7 @@
         <dependency>
             <groupId>org.rocksdb</groupId>
             <artifactId>rocksdbjni</artifactId>
-            <version>9.11.2</version>
+            <version>11.14.0</version>
         </dependency>
         <dependency>
             <groupId>co.nstant.in</groupId>
