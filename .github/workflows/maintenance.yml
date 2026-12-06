@@ -1,0 +1,57 @@
+name: 🧰 Weekly Maintenance
+
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: 🎳 Tests
+    uses: ./.github/workflows/tests.yaml
+    secrets: inherit
+    with:
+      skip-coverage-publish: true
+
+  audit:
+    name: 🛡️ Vulnerability audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+
+      - name: 🛡️ Scan Maven dependencies
+        run: .github/scripts/osv-audit.sh -L pom.xml
+
+  report:
+    name: 📣 Report
+    needs: [tests, audit]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: 📣 Open, update or close the maintenance issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          title="Weekly maintenance failed"
+          issue=$(gh issue list --state open --search "\"$title\" in:title author:app/github-actions" --json number --jq '.[0].number // empty')
+          if jq -e 'any(.[]; .result == "failure")' <<< "$JOB_RESULTS" > /dev/null; then
+            job_summary=$(jq -r 'to_entries[] | "- `\(.key)`: \(.value.result)"' <<< "$JOB_RESULTS")
+            body=$(printf 'Run: %s\n\n%s\n' "$RUN_URL" "$job_summary")
+            if [ -n "$issue" ]; then
+              gh issue comment "$issue" --body "$body"
+            else
+              gh issue create --title "$title" --body "$body"
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "Weekly maintenance passed again: $RUN_URL"
+          fi
