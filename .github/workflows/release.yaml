@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 🎉 Create Release PR
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@v5
         id: release
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -24,7 +24,7 @@ jobs:
 
       - name: 📥 Checkout
         if: ${{ steps.release.outputs.prs_created == 'true' }}
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: 🔄 Checkout Release Branch
         if: ${{ steps.release.outputs.prs_created == 'true' }}
