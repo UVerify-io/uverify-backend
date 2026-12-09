@@ -24,7 +24,7 @@ jobs:
 
       - name: 📥 Checkout
         if: ${{ steps.release.outputs.prs_created == 'true' }}
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: 🔄 Checkout Release Branch
         if: ${{ steps.release.outputs.prs_created == 'true' }}
