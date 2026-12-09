@@ -54,7 +54,7 @@ import static io.uverify.backend.extension.dto.SocialHub.fromSocialHubEntity;
 import static io.uverify.backend.extension.utils.ConnectedGoodUtils.applySHA3_256;
 import static io.uverify.backend.util.CardanoUtils.fromCardanoNetwork;
 
-<span class="fc" id="L57">@Slf4j</span>
+<span class="nc" id="L57">@Slf4j</span>
 @ConditionalOnProperty(value = &quot;extensions.connected-goods.enabled&quot;, havingValue = &quot;true&quot;)
 @RestController
 @SuppressWarnings(&quot;unused&quot;)
@@ -66,21 +66,21 @@ public class ConnectedGoodsController {
     private final ConnectedGoodsService connectedGoodsService;
     private final CardanoNetwork network;
 
-<span class="fc" id="L69">    public ConnectedGoodsController(@Value(&quot;${cardano.network}&quot;) String network, ConnectedGoodsService connectedGoodsService) {</span>
-<span class="fc" id="L70">        this.connectedGoodsService = connectedGoodsService;</span>
-<span class="fc" id="L71">        this.network = CardanoNetwork.valueOf(network);</span>
-<span class="fc" id="L72">    }</span>
+<span class="nc" id="L69">    public ConnectedGoodsController(@Value(&quot;${cardano.network}&quot;) String network, ConnectedGoodsService connectedGoodsService) {</span>
+<span class="nc" id="L70">        this.connectedGoodsService = connectedGoodsService;</span>
+<span class="nc" id="L71">        this.network = CardanoNetwork.valueOf(network);</span>
+<span class="nc" id="L72">    }</span>
 
     // TODO: Remove it in the future and replace it by proper UVerify certificate re-minting strategies
     private String correctBatchIds(String batchId) {
-<span class="pc bpc" id="L76" title="3 of 4 branches missed.">        return switch (batchId) {</span>
+<span class="nc bnc" id="L76" title="All 4 branches missed.">        return switch (batchId) {</span>
             case &quot;0ef210c95e39bbfc1f3bff7354f05e02d6ef751aedb6087df684ad655d2fb13b&quot; -&gt;
 <span class="nc" id="L78">                    &quot;189b6ba68788f9e4806aecac2724ce0cfa92553ea384d2c1607b8af383598860&quot;;</span>
             case &quot;2898c9849a49f216e0c389040eda20610819c1e4b64b9d41b2137bc54f374455&quot; -&gt;
 <span class="nc" id="L80">                    &quot;c78ef5bed568c856a113e16f559feb73b2cd3c161561fb97ae91d0450c552571&quot;;</span>
             case &quot;f696dd2126597392fdb4f564af149f14c2df75544e9a844152ccfd054dae57f5&quot; -&gt;
 <span class="nc" id="L82">                    &quot;1d6f25308d25e3d955ced55025c484d178f1fa6b7932e86a74bbd9ee790b6e22&quot;;</span>
-<span class="fc" id="L83">            default -&gt; batchId;</span>
+<span class="nc" id="L83">            default -&gt; batchId;</span>
         };
     }
 
@@ -98,13 +98,13 @@ public class ConnectedGoodsController {
     public ResponseEntity&lt;?&gt; getConnectedGood(
             @Parameter(description = &quot;Batch ID of the connected good collection&quot;, required = true) @PathVariable String batchIds,
             @Parameter(description = &quot;Item ID (claiming password hash) used to decrypt the social hub&quot;, required = true) @PathVariable String itemId) {
-<span class="fc" id="L101">        batchIds = correctBatchIds(batchIds);</span>
+<span class="nc" id="L101">        batchIds = correctBatchIds(batchIds);</span>
 
-<span class="fc" id="L103">        SocialHubEntity socialHubEntity = connectedGoodsService.getSocialHubByBatchIdsAndItemId(batchIds, itemId);</span>
+<span class="nc" id="L103">        SocialHubEntity socialHubEntity = connectedGoodsService.getSocialHubByBatchIdsAndItemId(batchIds, itemId);</span>
         try {
-<span class="fc" id="L105">            return ResponseEntity.ok(</span>
-<span class="fc" id="L106">                    connectedGoodsService.decryptSocialHub(</span>
-<span class="fc" id="L107">                            fromSocialHubEntity(socialHubEntity, fromCardanoNetwork(network)), itemId));</span>
+<span class="nc" id="L105">            return ResponseEntity.ok(</span>
+<span class="nc" id="L106">                    connectedGoodsService.decryptSocialHub(</span>
+<span class="nc" id="L107">                            fromSocialHubEntity(socialHubEntity, fromCardanoNetwork(network)), itemId));</span>
 <span class="nc" id="L108">        } catch (Exception exception) {</span>
 <span class="nc" id="L109">            log.error(&quot;Error decrypting social hub: {}&quot;, exception.getMessage(), exception);</span>
 <span class="nc" id="L110">            return ResponseEntity.badRequest().body(&quot;Error while decrypting social hub. Please check the provided item id and try again.&quot;);</span>
@@ -129,7 +129,7 @@ public class ConnectedGoodsController {
     })
     public ResponseEntity&lt;MintConnectedGoodsResponse&gt; mintConnectedGoods(@RequestBody @NotNull MintConnectedGoodsRequest mintConnectedGoodsRequest) {
         try {
-<span class="fc" id="L132">            return ResponseEntity.ok(connectedGoodsService.mint(mintConnectedGoodsRequest.getTokenName(), mintConnectedGoodsRequest.getItems(), mintConnectedGoodsRequest.getAddress()));</span>
+<span class="nc" id="L132">            return ResponseEntity.ok(connectedGoodsService.mint(mintConnectedGoodsRequest.getTokenName(), mintConnectedGoodsRequest.getItems(), mintConnectedGoodsRequest.getAddress()));</span>
 <span class="nc" id="L133">        } catch (Exception exception) {</span>
 <span class="nc" id="L134">            MintConnectedGoodsResponse response = new MintConnectedGoodsResponse();</span>
 <span class="nc" id="L135">            log.error(&quot;Error building transaction: {}&quot;, exception.getMessage(), exception);</span>

@@ -57,37 +57,37 @@ public class SocialHub {
     private String itemName;
 
     private static String addressFromCredential(String credential, Network network) {
-<span class="pc bpc" id="L60" title="2 of 4 branches missed.">        if (credential == null || credential.isEmpty()) {</span>
+<span class="nc bnc" id="L60" title="All 4 branches missed.">        if (credential == null || credential.isEmpty()) {</span>
 <span class="nc" id="L61">            return null;</span>
         }
 
-<span class="fc" id="L64">        return AddressProvider.getEntAddress(Credential.fromKey(credential), network).getAddress();</span>
+<span class="nc" id="L64">        return AddressProvider.getEntAddress(Credential.fromKey(credential), network).getAddress();</span>
     }
 
     public static SocialHub fromSocialHubEntity(SocialHubEntity entity, Network network) {
-<span class="fc" id="L68">        String owner = null;</span>
-<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (entity.getOwner() != null) {</span>
-<span class="fc" id="L70">            owner = addressFromCredential(entity.getOwner(), network);</span>
+<span class="nc" id="L68">        String owner = null;</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">        if (entity.getOwner() != null) {</span>
+<span class="nc" id="L70">            owner = addressFromCredential(entity.getOwner(), network);</span>
         }
 
-<span class="fc" id="L73">        return SocialHub.builder()</span>
-<span class="fc" id="L74">                .owner(owner)</span>
-<span class="fc" id="L75">                .picture(entity.getPicture())</span>
-<span class="fc" id="L76">                .name(entity.getName())</span>
-<span class="fc" id="L77">                .subtitle(entity.getSubtitle())</span>
-<span class="fc" id="L78">                .x(entity.getX())</span>
-<span class="fc" id="L79">                .telegram(entity.getTelegram())</span>
-<span class="fc" id="L80">                .discord(entity.getDiscord())</span>
-<span class="fc" id="L81">                .youtube(entity.getYoutube())</span>
-<span class="fc" id="L82">                .website(entity.getWebsite())</span>
-<span class="fc" id="L83">                .reddit(entity.getReddit())</span>
-<span class="fc" id="L84">                .instagram(entity.getInstagram())</span>
-<span class="fc" id="L85">                .linkedin(entity.getLinkedin())</span>
-<span class="fc" id="L86">                .github(entity.getGithub())</span>
-<span class="fc" id="L87">                .email(entity.getEmail())</span>
-<span class="fc" id="L88">                .adaHandle(entity.getAdaHandle())</span>
-<span class="fc" id="L89">                .itemName(entity.getAssetId())</span>
-<span class="fc" id="L90">                .build();</span>
+<span class="nc" id="L73">        return SocialHub.builder()</span>
+<span class="nc" id="L74">                .owner(owner)</span>
+<span class="nc" id="L75">                .picture(entity.getPicture())</span>
+<span class="nc" id="L76">                .name(entity.getName())</span>
+<span class="nc" id="L77">                .subtitle(entity.getSubtitle())</span>
+<span class="nc" id="L78">                .x(entity.getX())</span>
+<span class="nc" id="L79">                .telegram(entity.getTelegram())</span>
+<span class="nc" id="L80">                .discord(entity.getDiscord())</span>
+<span class="nc" id="L81">                .youtube(entity.getYoutube())</span>
+<span class="nc" id="L82">                .website(entity.getWebsite())</span>
+<span class="nc" id="L83">                .reddit(entity.getReddit())</span>
+<span class="nc" id="L84">                .instagram(entity.getInstagram())</span>
+<span class="nc" id="L85">                .linkedin(entity.getLinkedin())</span>
+<span class="nc" id="L86">                .github(entity.getGithub())</span>
+<span class="nc" id="L87">                .email(entity.getEmail())</span>
+<span class="nc" id="L88">                .adaHandle(entity.getAdaHandle())</span>
+<span class="nc" id="L89">                .itemName(entity.getAssetId())</span>
+<span class="nc" id="L90">                .build();</span>
     }
 
     private static String fieldFromBase64ToString(byte[] data) {
@@ -98,10 +98,10 @@ public class SocialHub {
     }
 
     private static byte[] fieldToBase64ByteArray(String data) {
-<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (data == null) {</span>
-<span class="fc" id="L102">            return null;</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">        if (data == null) {</span>
+<span class="nc" id="L102">            return null;</span>
         }
-<span class="fc" id="L104">        return Base64.getDecoder().decode(data);</span>
+<span class="nc" id="L104">        return Base64.getDecoder().decode(data);</span>
     }
 
     private static String fieldToString(byte[] data) {
@@ -140,59 +140,59 @@ public class SocialHub {
     }
 
     public byte[] asBinaryName() {
-<span class="fc" id="L143">        return fieldToBase64ByteArray(name);</span>
+<span class="nc" id="L143">        return fieldToBase64ByteArray(name);</span>
     }
 
     public byte[] asBinarySubtitle() {
-<span class="fc" id="L147">        return fieldToBase64ByteArray(subtitle);</span>
+<span class="nc" id="L147">        return fieldToBase64ByteArray(subtitle);</span>
     }
 
     public byte[] asBinaryX() {
-<span class="fc" id="L151">        return fieldToBase64ByteArray(x);</span>
+<span class="nc" id="L151">        return fieldToBase64ByteArray(x);</span>
     }
 
     public byte[] asBinaryTelegram() {
-<span class="fc" id="L155">        return fieldToBase64ByteArray(telegram);</span>
+<span class="nc" id="L155">        return fieldToBase64ByteArray(telegram);</span>
     }
 
     public byte[] asBinaryDiscord() {
-<span class="fc" id="L159">        return fieldToBase64ByteArray(discord);</span>
+<span class="nc" id="L159">        return fieldToBase64ByteArray(discord);</span>
     }
 
     public byte[] asBinaryYoutube() {
-<span class="fc" id="L163">        return fieldToBase64ByteArray(youtube);</span>
+<span class="nc" id="L163">        return fieldToBase64ByteArray(youtube);</span>
     }
 
     public byte[] asBinaryWebsite() {
-<span class="fc" id="L167">        return fieldToBase64ByteArray(website);</span>
+<span class="nc" id="L167">        return fieldToBase64ByteArray(website);</span>
     }
 
     public byte[] asBinaryReddit() {
-<span class="fc" id="L171">        return fieldToBase64ByteArray(reddit);</span>
+<span class="nc" id="L171">        return fieldToBase64ByteArray(reddit);</span>
     }
 
     public byte[] asBinaryLinkedin() {
-<span class="fc" id="L175">        return fieldToBase64ByteArray(linkedin);</span>
+<span class="nc" id="L175">        return fieldToBase64ByteArray(linkedin);</span>
     }
 
     public byte[] asBinaryInstagram() {
-<span class="fc" id="L179">        return fieldToBase64ByteArray(instagram);</span>
+<span class="nc" id="L179">        return fieldToBase64ByteArray(instagram);</span>
     }
 
     public byte[] asBinaryGithub() {
-<span class="fc" id="L183">        return fieldToBase64ByteArray(github);</span>
+<span class="nc" id="L183">        return fieldToBase64ByteArray(github);</span>
     }
 
     public byte[] asBinaryEmail() {
-<span class="fc" id="L187">        return fieldToBase64ByteArray(email);</span>
+<span class="nc" id="L187">        return fieldToBase64ByteArray(email);</span>
     }
 
     public byte[] asBinaryAdahandle() {
-<span class="fc" id="L191">        return fieldToBase64ByteArray(adaHandle);</span>
+<span class="nc" id="L191">        return fieldToBase64ByteArray(adaHandle);</span>
     }
 
     public byte[] asBinaryPicture() {
-<span class="fc" id="L195">        return fieldToBase64ByteArray(picture);</span>
+<span class="nc" id="L195">        return fieldToBase64ByteArray(picture);</span>
     }
 
     public SocialHubDatum toSocialHubDatum(String batchId) {

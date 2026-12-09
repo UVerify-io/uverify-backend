@@ -103,68 +103,68 @@ public class SocialHubEntity {
     private ConnectedGoodEntity connectedGood;
 
     private static String fieldToString(byte[] data) {
-<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (data == null) {</span>
-<span class="fc" id="L107">            return null;</span>
+<span class="nc bnc" id="L106" title="All 2 branches missed.">        if (data == null) {</span>
+<span class="nc" id="L107">            return null;</span>
         }
-<span class="fc" id="L109">        return Base64.getEncoder().encodeToString(data);</span>
+<span class="nc" id="L109">        return Base64.getEncoder().encodeToString(data);</span>
     }
 
     private static byte[] fieldToByteArray(String data) {
-<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        if (data == null) {</span>
-<span class="fc" id="L114">            return null;</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        if (data == null) {</span>
+<span class="nc" id="L114">            return null;</span>
         }
 <span class="nc" id="L116">        return Base64.getDecoder().decode(data);</span>
     }
 
     public static SocialHubEntity fromSocialHubDatum(SocialHubDatum socialHubDatum) {
-<span class="fc" id="L120">        return SocialHubEntity.builder()</span>
-<span class="fc" id="L121">                .owner(HexUtil.encodeHexString(socialHubDatum.getOwner()))</span>
-<span class="fc" id="L122">                .picture(fieldToString(socialHubDatum.getPicture().orElse(null)))</span>
-<span class="fc" id="L123">                .name(fieldToString(socialHubDatum.getName().orElse(null)))</span>
-<span class="fc" id="L124">                .subtitle(fieldToString(socialHubDatum.getSubtitle().orElse(null)))</span>
-<span class="fc" id="L125">                .x(fieldToString(socialHubDatum.getX().orElse(null)))</span>
-<span class="fc" id="L126">                .telegram(fieldToString(socialHubDatum.getTelegram().orElse(null)))</span>
-<span class="fc" id="L127">                .discord(fieldToString(socialHubDatum.getDiscord().orElse(null)))</span>
-<span class="fc" id="L128">                .youtube(fieldToString(socialHubDatum.getYoutube().orElse(null)))</span>
-<span class="fc" id="L129">                .website(fieldToString(socialHubDatum.getWebsite().orElse(null)))</span>
-<span class="fc" id="L130">                .reddit(fieldToString(socialHubDatum.getReddit().orElse(null)))</span>
-<span class="fc" id="L131">                .instagram(fieldToString(socialHubDatum.getInstagram().orElse(null)))</span>
-<span class="fc" id="L132">                .linkedin(fieldToString(socialHubDatum.getLinkedin().orElse(null)))</span>
-<span class="fc" id="L133">                .github(fieldToString(socialHubDatum.getGithub().orElse(null)))</span>
-<span class="fc" id="L134">                .email(fieldToString(socialHubDatum.getEmail().orElse(null)))</span>
-<span class="fc" id="L135">                .adaHandle(fieldToString(socialHubDatum.getAdahandle().orElse(null)))</span>
-<span class="fc" id="L136">                .build();</span>
+<span class="nc" id="L120">        return SocialHubEntity.builder()</span>
+<span class="nc" id="L121">                .owner(HexUtil.encodeHexString(socialHubDatum.getOwner()))</span>
+<span class="nc" id="L122">                .picture(fieldToString(socialHubDatum.getPicture().orElse(null)))</span>
+<span class="nc" id="L123">                .name(fieldToString(socialHubDatum.getName().orElse(null)))</span>
+<span class="nc" id="L124">                .subtitle(fieldToString(socialHubDatum.getSubtitle().orElse(null)))</span>
+<span class="nc" id="L125">                .x(fieldToString(socialHubDatum.getX().orElse(null)))</span>
+<span class="nc" id="L126">                .telegram(fieldToString(socialHubDatum.getTelegram().orElse(null)))</span>
+<span class="nc" id="L127">                .discord(fieldToString(socialHubDatum.getDiscord().orElse(null)))</span>
+<span class="nc" id="L128">                .youtube(fieldToString(socialHubDatum.getYoutube().orElse(null)))</span>
+<span class="nc" id="L129">                .website(fieldToString(socialHubDatum.getWebsite().orElse(null)))</span>
+<span class="nc" id="L130">                .reddit(fieldToString(socialHubDatum.getReddit().orElse(null)))</span>
+<span class="nc" id="L131">                .instagram(fieldToString(socialHubDatum.getInstagram().orElse(null)))</span>
+<span class="nc" id="L132">                .linkedin(fieldToString(socialHubDatum.getLinkedin().orElse(null)))</span>
+<span class="nc" id="L133">                .github(fieldToString(socialHubDatum.getGithub().orElse(null)))</span>
+<span class="nc" id="L134">                .email(fieldToString(socialHubDatum.getEmail().orElse(null)))</span>
+<span class="nc" id="L135">                .adaHandle(fieldToString(socialHubDatum.getAdahandle().orElse(null)))</span>
+<span class="nc" id="L136">                .build();</span>
     }
 
     public SocialHubDatum toSocialHubDatum() {
-<span class="fc" id="L140">        byte[] socialHubOwner = null;</span>
-<span class="pc bpc" id="L141" title="1 of 2 branches missed.">        if (owner != null) {</span>
+<span class="nc" id="L140">        byte[] socialHubOwner = null;</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">        if (owner != null) {</span>
 <span class="nc" id="L142">            socialHubOwner = HexUtil.decodeHexString(owner);</span>
         }
 
-<span class="fc" id="L145">        byte[] socialHubBatchId = null;</span>
-<span class="pc bpc" id="L146" title="1 of 2 branches missed.">        if (connectedGood != null) {</span>
-<span class="fc" id="L147">            socialHubBatchId = HexUtil.decodeHexString(connectedGood.getId());</span>
+<span class="nc" id="L145">        byte[] socialHubBatchId = null;</span>
+<span class="nc bnc" id="L146" title="All 2 branches missed.">        if (connectedGood != null) {</span>
+<span class="nc" id="L147">            socialHubBatchId = HexUtil.decodeHexString(connectedGood.getId());</span>
         }
 
-<span class="fc" id="L150">        return SocialHubDatum.builder()</span>
-<span class="fc" id="L151">                .owner(socialHubOwner)</span>
-<span class="fc" id="L152">                .batchId(socialHubBatchId)</span>
-<span class="fc" id="L153">                .picture(Optional.ofNullable(fieldToByteArray(picture)))</span>
-<span class="fc" id="L154">                .name(Optional.ofNullable(fieldToByteArray(name)))</span>
-<span class="fc" id="L155">                .subtitle(Optional.ofNullable(fieldToByteArray(subtitle)))</span>
-<span class="fc" id="L156">                .x(Optional.ofNullable(fieldToByteArray(x)))</span>
-<span class="fc" id="L157">                .telegram(Optional.ofNullable(fieldToByteArray(telegram)))</span>
-<span class="fc" id="L158">                .discord(Optional.ofNullable(fieldToByteArray(discord)))</span>
-<span class="fc" id="L159">                .youtube(Optional.ofNullable(fieldToByteArray(youtube)))</span>
-<span class="fc" id="L160">                .website(Optional.ofNullable(fieldToByteArray(website)))</span>
-<span class="fc" id="L161">                .reddit(Optional.ofNullable(fieldToByteArray(reddit)))</span>
-<span class="fc" id="L162">                .linkedin(Optional.ofNullable(fieldToByteArray(linkedin)))</span>
-<span class="fc" id="L163">                .instagram(Optional.ofNullable(fieldToByteArray(instagram)))</span>
-<span class="fc" id="L164">                .github(Optional.ofNullable(fieldToByteArray(github)))</span>
-<span class="fc" id="L165">                .email(Optional.ofNullable(fieldToByteArray(email)))</span>
-<span class="fc" id="L166">                .adahandle(Optional.ofNullable(fieldToByteArray(adaHandle)))</span>
-<span class="fc" id="L167">                .build();</span>
+<span class="nc" id="L150">        return SocialHubDatum.builder()</span>
+<span class="nc" id="L151">                .owner(socialHubOwner)</span>
+<span class="nc" id="L152">                .batchId(socialHubBatchId)</span>
+<span class="nc" id="L153">                .picture(Optional.ofNullable(fieldToByteArray(picture)))</span>
+<span class="nc" id="L154">                .name(Optional.ofNullable(fieldToByteArray(name)))</span>
+<span class="nc" id="L155">                .subtitle(Optional.ofNullable(fieldToByteArray(subtitle)))</span>
+<span class="nc" id="L156">                .x(Optional.ofNullable(fieldToByteArray(x)))</span>
+<span class="nc" id="L157">                .telegram(Optional.ofNullable(fieldToByteArray(telegram)))</span>
+<span class="nc" id="L158">                .discord(Optional.ofNullable(fieldToByteArray(discord)))</span>
+<span class="nc" id="L159">                .youtube(Optional.ofNullable(fieldToByteArray(youtube)))</span>
+<span class="nc" id="L160">                .website(Optional.ofNullable(fieldToByteArray(website)))</span>
+<span class="nc" id="L161">                .reddit(Optional.ofNullable(fieldToByteArray(reddit)))</span>
+<span class="nc" id="L162">                .linkedin(Optional.ofNullable(fieldToByteArray(linkedin)))</span>
+<span class="nc" id="L163">                .instagram(Optional.ofNullable(fieldToByteArray(instagram)))</span>
+<span class="nc" id="L164">                .github(Optional.ofNullable(fieldToByteArray(github)))</span>
+<span class="nc" id="L165">                .email(Optional.ofNullable(fieldToByteArray(email)))</span>
+<span class="nc" id="L166">                .adahandle(Optional.ofNullable(fieldToByteArray(adaHandle)))</span>
+<span class="nc" id="L167">                .build();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

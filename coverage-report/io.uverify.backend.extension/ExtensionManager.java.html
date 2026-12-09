@@ -33,8 +33,8 @@ import java.util.stream.Collectors;
 <span class="fc" id="L33">    private final List&lt;UVerifyServiceExtension&gt; extensions = new ArrayList&lt;&gt;();</span>
 
     public void registerExtension(UVerifyServiceExtension extension) {
-<span class="fc" id="L36">        extensions.add(extension);</span>
-<span class="fc" id="L37">    }</span>
+<span class="nc" id="L36">        extensions.add(extension);</span>
+<span class="nc" id="L37">    }</span>
 
     public List&lt;String&gt; getRegisteredExtensionNames() {
 <span class="nc" id="L40">        return extensions.stream()</span>
@@ -44,25 +44,25 @@ import java.util.stream.Collectors;
 
     public List&lt;AddressUtxo&gt; processAddressUtxos(List&lt;AddressUtxo&gt; addressUtxos) {
 <span class="fc" id="L46">        List&lt;AddressUtxo&gt; processedUtxos = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (UVerifyServiceExtension extension : extensions) {</span>
-<span class="fc" id="L48">            processedUtxos.addAll(extension.processAddressUtxos(addressUtxos));</span>
-<span class="fc" id="L49">        }</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">        for (UVerifyServiceExtension extension : extensions) {</span>
+<span class="nc" id="L48">            processedUtxos.addAll(extension.processAddressUtxos(addressUtxos));</span>
+<span class="nc" id="L49">        }</span>
 <span class="fc" id="L50">        return processedUtxos;</span>
     }
 
     public void handleRollbackToSlot(long slot) {
-<span class="fc" id="L54">        extensions.forEach(extension -&gt; extension.handleRollbackToSlot(slot));</span>
+<span class="pc" id="L54">        extensions.forEach(extension -&gt; extension.handleRollbackToSlot(slot));</span>
 <span class="fc" id="L55">    }</span>
 
     public void addUsageStatistics(UsageStatistics usageStatistics) {
-<span class="fc" id="L58">        extensions.forEach(extension -&gt; extension.addUsageStatistics(usageStatistics));</span>
+<span class="pc" id="L58">        extensions.forEach(extension -&gt; extension.addUsageStatistics(usageStatistics));</span>
 <span class="fc" id="L59">    }</span>
 
     public BigInteger addTransactionFees(BigInteger totalFees) {
 <span class="fc" id="L62">        BigInteger total = totalFees;</span>
-<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (UVerifyServiceExtension extension : extensions) {</span>
-<span class="fc" id="L64">            total = total.add(extension.addTransactionFees(total));</span>
-<span class="fc" id="L65">        }</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        for (UVerifyServiceExtension extension : extensions) {</span>
+<span class="nc" id="L64">            total = total.add(extension.addTransactionFees(total));</span>
+<span class="nc" id="L65">        }</span>
 <span class="fc" id="L66">        return total;</span>
     }
 }
