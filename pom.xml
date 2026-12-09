@@ -53,7 +53,7 @@
         <version.springdoc-openapi>2.8.17</version.springdoc-openapi>
         <version.lombok>1.18.48</version.lombok>
         <version.spring-dotenv>4.0.0</version.spring-dotenv>
-        <version.cardano-client-lib>0.8.0-pre5-dev1</version.cardano-client-lib>
+        <version.cardano-client-lib>0.8.0-preview1</version.cardano-client-lib>
         <version.yaci-store>2.0.2.1</version.yaci-store>
         <version.yano>0.1.0-pre15</version.yano>
         <version.scalus-bloxbean-cardano-client-lib>1.1.1</version.scalus-bloxbean-cardano-client-lib>
