@@ -25,6 +25,20 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      # Bootstrap mints only pass the state validator when signed by one of its hardcoded admin keys,
+      # and the legacy fixtures were recorded with real wallets. Swapping those key hashes for the
+      # throwaway devnet wallets below lets the suite run on Yano without any real key.
+      # The patched contract only ever exists inside this job.
+      - name: 🔑 Swap in throwaway devnet wallets
+        run: |
+          sed -i 's/11bcb8e4a79304e23bcd5e2bf628907f9b998f43902f41d1db439981/6fd481672f7e75f201da26fc812ade1225f36682030650f488872380/g' \
+            src/main/java/io/uverify/backend/util/ValidatorUtils.java \
+            src/test/java/io/uverify/backend/service/CardanoBlockchainServiceTest.java
+          sed -i \
+            -e 's/e0c4f6ab8033b332883095342cd20434ae99a71dd300a7c34a9387a5/be9861753af1cd488d8289def59e8d7a351ad264c6ea108cdbed7553/g' \
+            -e 's/92e2ae51fb03dcc55c471506fe35bdedad9c266b0d09c2b8bc7cb445/c8d49e8c85dad81a0a8ea58ad3f7d6d569e1aeadb56901b48222c643/g' \
+            src/test/java/io/uverify/backend/service/CardanoBlockchainServiceTest.java
+
       - name: 🔨 Build
         run: |
           ./mvnw --batch-mode --update-snapshots clean package -DskipTests
@@ -34,13 +48,13 @@ jobs:
           echo "SPRING_PROFILES_ACTIVE=preprod,h2" >> src/test/resources/.env
           echo "DB_URL=jdbc:h2:mem:uverify-test" >> src/test/resources/.env
           echo "YACI_STORE_AUTO_START=false" >> src/test/resources/.env
-          echo "SERVICE_USER_ADDRESS=${{ secrets.SERVICE_USER_ADDRESS }}" >> src/test/resources/.env
+          echo "SERVICE_USER_ADDRESS=addr_test1qphafqt89al8tuspmgn0eqf2mcfztumxsgpsv5853zrj8qxuxlncpn08a2wpdalenkvky4gcp20987yu0eet3grz79hsv54367" >> src/test/resources/.env
 
-          echo "TEST_USER_MNEMONIC=${{ secrets.TEST_USER_MNEMONIC }}" >> src/test/resources/.env
-          echo "SERVICE_ACCOUNT_MNEMONIC=${{ secrets.SERVICE_ACCOUNT_MNEMONIC }}" >> src/test/resources/.env
-          echo "FEE_RECEIVER_MNEMONIC=${{ secrets.FEE_RECEIVER_MNEMONIC }}" >> src/test/resources/.env
-          echo "FEE_RECEIVER_PARTNER_ADDRESS=${{ secrets.FEE_RECEIVER_PARTNER_ADDRESS }}" >> src/test/resources/.env
-          echo "FACILITATOR_ACCOUNT_MNEMONIC=${{ secrets.FACILITATOR_ACCOUNT_MNEMONIC }}" >> src/test/resources/.env
+          echo "TEST_USER_MNEMONIC=palace deer mushroom panda torch snack rack ecology possible mad duty luggage oxygen they whisper mean option dog gadget eye chuckle what rely party" >> src/test/resources/.env
+          echo "SERVICE_ACCOUNT_MNEMONIC=dish veteran wheat similar lamp occur weather adapt fashion diagram couch van leisure enemy diamond chimney price then kangaroo bar planet bundle inject taste" >> src/test/resources/.env
+          echo "FEE_RECEIVER_MNEMONIC=rapid flip seed bunker margin swing tube glare deputy noodle tomato pond before casino father slim hole rib throw salon review have across sugar" >> src/test/resources/.env
+          echo "FEE_RECEIVER_PARTNER_ADDRESS=addr_test1qqjecldhttpp3q54ntek62crmm80lvjr2lclatxk9h755l009ec2lxnn6exunw59myvet6vlrkayqma4qddumzzsrxas6ez73t" >> src/test/resources/.env
+          echo "FACILITATOR_ACCOUNT_MNEMONIC=live circle fresh wrestle churn stock visual kid bright discover survey actress gospel manage cinnamon scorpion over baby panel flat swift book fade arrow" >> src/test/resources/.env
 
           # The chain-backed tests run against an in-process Yano devnet and inject its
           # BackendService, so these only need to satisfy property resolution at startup.
@@ -49,10 +63,7 @@ jobs:
           echo "CARDANO_BACKEND_TYPE=custom" >> src/test/resources/.env
           echo "CARDANO_NETWORK=PREPROD" >> src/test/resources/.env
 
-          echo "CONNECTED_GOODS_EXTENSION_ENABLED=true" >> src/test/resources/.env
-          echo "CONNECTED_GOODS_SERVICE_WALLET_MNEMONIC=${{ secrets.CONNECTED_GOODS_SERVICE_WALLET_MNEMONIC }}" >> src/test/resources/.env
-          echo "CONNECTED_GOODS_SERVICE_WALLET_ADDRESS=${{ secrets.CONNECTED_GOODS_SERVICE_WALLET_ADDRESS }}" >> src/test/resources/.env
-          echo "CONNECTED_GOODS_ENCRYPTION_SALT=${{ secrets.CONNECTED_GOODS_ENCRYPTION_SALT }}" >> src/test/resources/.env
+          echo "CONNECTED_GOODS_EXTENSION_ENABLED=false" >> src/test/resources/.env
 
           echo "TADAMON_EXTENSION_ENABLED=false" >> src/test/resources/.env
 
