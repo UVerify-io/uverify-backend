@@ -48,6 +48,9 @@ public class AymUserProfileEntity {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
+    @Column(name = "last_seen_at", nullable = false)
+    private Instant lastSeenAt = Instant.now();
+
     public AymUserProfileEntity(String publicKey, String profileId, String salt, String profileHash) {
         this.publicKey = publicKey;
         this.profileId = profileId;

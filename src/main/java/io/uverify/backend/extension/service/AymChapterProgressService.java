@@ -57,6 +57,7 @@ public class AymChapterProgressService {
         if (!profileRepo.existsById(new AymUserProfileId(publicKeyHex, profileId))) {
             return false;
         }
+        profileRepo.touch(publicKeyHex, profileId, Instant.now());
         chapterProgressRepo
                 .findByPublicKeyAndProfileIdAndCourseId(publicKeyHex, profileId, courseId)
                 .ifPresentOrElse(existing -> {

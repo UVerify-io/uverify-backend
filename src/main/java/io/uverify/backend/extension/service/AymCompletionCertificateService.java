@@ -86,11 +86,12 @@ public class AymCompletionCertificateService {
         }
 
         String hash = sha256Hex((publicKeyHex + profileId + "s1-complete").getBytes(StandardCharsets.UTF_8));
-        String verifyUrl = properties.getUiBaseUrl() + "/verify/" + hash
-                + "?pk=" + publicKeyHex + "&profileId=" + profileId + "&season=s1";
+        // Only the hash – no public key or profile id in the URL (data minimisation)
+        String verifyUrl = properties.getUiBaseUrl() + "/verify/" + hash;
 
-        issuer.issue(hash, Map.of("profileId", profileId, "season", "s1", "type", "completion"));
-        log.info("Issued S1 completion certificate for profile {}", profileId);
+        // No identifiers in on-chain metadata or logs
+        issuer.issue(hash, Map.of("season", "s1", "type", "completion"));
+        log.info("Issued S1 completion certificate");
 
         certRepo.save(new AymCompletionCertEntity(publicKeyHex, profileId, hash, verifyUrl));
         return new CompletionCertificate(hash, verifyUrl);

@@ -80,7 +80,7 @@ class AymStripePurchaseServiceTest {
     void verifyAndGrant_grantsContentAndStoresSession() {
         when(stripeGateway.retrieveSession(SESSION_ID))
                 .thenReturn(new CheckoutInfo(SESSION_ID, "paid", validProfileHash, PRODUCT_ID));
-        when(purchaseRepo.existsById(SESSION_ID)).thenReturn(false);
+        when(purchaseRepo.existsById(AymStripePurchaseService.sessionKey(SESSION_ID))).thenReturn(false);
         AymUserContentEntity content = new AymUserContentEntity(PUB_KEY, PROFILE_ID, CONTENT_ID, "STRIPE");
         when(contentService.grantContent(any(), any(), any(), any())).thenReturn(content);
         when(contentService.getContent(PUB_KEY, PROFILE_ID)).thenReturn(List.of(content));
@@ -118,7 +118,7 @@ class AymStripePurchaseServiceTest {
     void verifyAndGrant_throws409_whenSessionAlreadyUsed() {
         when(stripeGateway.retrieveSession(SESSION_ID))
                 .thenReturn(new CheckoutInfo(SESSION_ID, "paid", validProfileHash, PRODUCT_ID));
-        when(purchaseRepo.existsById(SESSION_ID)).thenReturn(true);
+        when(purchaseRepo.existsById(AymStripePurchaseService.sessionKey(SESSION_ID))).thenReturn(true);
 
         assertThatThrownBy(() -> service.verifyAndGrant(PUB_KEY, PROFILE_ID, SESSION_ID))
                 .isInstanceOf(SessionAlreadyUsedException.class);
@@ -128,7 +128,7 @@ class AymStripePurchaseServiceTest {
     void verifyAndGrant_throws422_whenProductUnmapped() {
         when(stripeGateway.retrieveSession(SESSION_ID))
                 .thenReturn(new CheckoutInfo(SESSION_ID, "paid", validProfileHash, "unmapped_product"));
-        when(purchaseRepo.existsById(SESSION_ID)).thenReturn(false);
+        when(purchaseRepo.existsById(AymStripePurchaseService.sessionKey(SESSION_ID))).thenReturn(false);
 
         assertThatThrownBy(() -> service.verifyAndGrant(PUB_KEY, PROFILE_ID, SESSION_ID))
                 .isInstanceOf(KeyMismatchException.class)

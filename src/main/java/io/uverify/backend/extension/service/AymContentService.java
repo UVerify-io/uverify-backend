@@ -60,10 +60,12 @@ public class AymContentService {
         this.completionCertService = completionCertService;
     }
 
+    @Transactional
     public List<AymUserContentEntity> getContent(String publicKeyHex, String profileId) {
         if (!profileRepo.existsById(new AymUserProfileId(publicKeyHex, profileId))) {
             throw new ProfileNotFoundException(publicKeyHex, profileId);
         }
+        profileRepo.touch(publicKeyHex, profileId, Instant.now());
         return contentRepo.findByPublicKeyAndProfileId(publicKeyHex, profileId);
     }
 
@@ -90,6 +92,7 @@ public class AymContentService {
         entity.setStatus(status);
         entity.setReportedAt(Instant.now());
         courseStateRepo.save(entity);
+        profileRepo.touch(publicKeyHex, profileId, Instant.now());
         return completionCertService.checkAndIssue(publicKeyHex, profileId);
     }
 
@@ -98,8 +101,8 @@ public class AymContentService {
             byte[] saltBytes = new byte[32];
             secureRandom.nextBytes(saltBytes);
             String salt = HexFormat.of().formatHex(saltBytes);
-            String hash = blake2b224Hex((publicKeyHex + profileId).getBytes(StandardCharsets.UTF_8));
-            profileRepo.save(new AymUserProfileEntity(publicKeyHex, profileId, salt, hash));
+            // profile_hash is no longer stored: the public profile lookup was removed (data minimisation)
+            profileRepo.save(new AymUserProfileEntity(publicKeyHex, profileId, salt, null));
         }
     }
 
