@@ -26,15 +26,15 @@ public class AymUserProfileId implements Serializable {
     private String profileId;
 
 <span class="nc" id="L28">    public AymUserProfileId() {}</span>
-<span class="nc" id="L29">    public AymUserProfileId(String publicKey, String profileId) {</span>
-<span class="nc" id="L30">        this.publicKey = publicKey;</span>
-<span class="nc" id="L31">        this.profileId = profileId;</span>
-<span class="nc" id="L32">    }</span>
+<span class="fc" id="L29">    public AymUserProfileId(String publicKey, String profileId) {</span>
+<span class="fc" id="L30">        this.publicKey = publicKey;</span>
+<span class="fc" id="L31">        this.profileId = profileId;</span>
+<span class="fc" id="L32">    }</span>
 
     @Override public boolean equals(Object o) {
-<span class="nc bnc" id="L35" title="All 2 branches missed.">        if (this == o) return true;</span>
-<span class="nc bnc" id="L36" title="All 2 branches missed.">        if (!(o instanceof AymUserProfileId that)) return false;</span>
-<span class="nc bnc" id="L37" title="All 4 branches missed.">        return Objects.equals(publicKey, that.publicKey) &amp;&amp; Objects.equals(profileId, that.profileId);</span>
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        if (this == o) return true;</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        if (!(o instanceof AymUserProfileId that)) return false;</span>
+<span class="pc bpc" id="L37" title="2 of 4 branches missed.">        return Objects.equals(publicKey, that.publicKey) &amp;&amp; Objects.equals(profileId, that.profileId);</span>
     }
 <span class="nc" id="L39">    @Override public int hashCode() { return Objects.hash(publicKey, profileId); }</span>
 }
