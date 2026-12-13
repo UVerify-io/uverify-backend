@@ -19,8 +19,6 @@
 package io.uverify.backend.extension.service;
 
 import io.uverify.backend.extension.entity.AymUserProfileEntity;
-import io.uverify.backend.extension.entity.AymUserProfileId;
-import io.uverify.backend.extension.repository.AymCompletionCertRepository;
 import io.uverify.backend.extension.repository.AymUserProfileRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,8 +34,8 @@ import java.util.List;
 /**
  * Deletes all AYM data of profiles that have been inactive for a configurable
  * number of months (default 24). Deleting the profile row cascades to content,
- * course state, chapter progress and Stripe purchase records; the completion
- * certificate has no foreign key and is deleted explicitly.
+ * course state, chapter progress and Stripe purchase records. Certificates are
+ * not stored (computed on demand).
  */
 @Slf4j
 @Service
@@ -45,14 +43,11 @@ import java.util.List;
 public class AymRetentionService {
 
     private final AymUserProfileRepository profileRepo;
-    private final AymCompletionCertRepository certRepo;
     private final int inactiveMonths;
 
     public AymRetentionService(AymUserProfileRepository profileRepo,
-                               AymCompletionCertRepository certRepo,
                                @Value("${extensions.aym-vision.retention.inactive-months:24}") int inactiveMonths) {
         this.profileRepo = profileRepo;
-        this.certRepo = certRepo;
         this.inactiveMonths = inactiveMonths;
     }
 
@@ -72,10 +67,6 @@ public class AymRetentionService {
         Instant cutoff = now.atOffset(ZoneOffset.UTC).minusMonths(inactiveMonths).toInstant();
         List<AymUserProfileEntity> inactive = profileRepo.findByLastSeenAtBefore(cutoff);
         for (AymUserProfileEntity p : inactive) {
-            AymUserProfileId id = new AymUserProfileId(p.getPublicKey(), p.getProfileId());
-            if (certRepo.existsById(id)) {
-                certRepo.deleteById(id);
-            }
             profileRepo.delete(p);
         }
         return inactive.size();

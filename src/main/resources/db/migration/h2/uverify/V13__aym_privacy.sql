@@ -6,6 +6,5 @@ ALTER TABLE aym_user_profile ADD COLUMN last_seen_at TIMESTAMP DEFAULT CURRENT_T
 DROP INDEX IF EXISTS idx_aym_profile_hash;
 UPDATE aym_user_profile SET profile_hash = NULL;
 
--- 3) certificate verify URLs contain only the hash (no public key / profile id)
-UPDATE aym_completion_certificate SET verify_url = LEFT(verify_url, POSITION('?' IN verify_url) - 1)
- WHERE POSITION('?' IN verify_url) > 0;
+-- 3) certificates are no longer stored (computed on demand from course state)
+DROP TABLE IF EXISTS aym_completion_certificate;

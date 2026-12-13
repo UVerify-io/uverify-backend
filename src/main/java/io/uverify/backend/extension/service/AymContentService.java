@@ -96,6 +96,11 @@ public class AymContentService {
         return completionCertService.checkAndIssue(publicKeyHex, profileId);
     }
 
+    /** Completion certificate for a profile (computed, not stored); null if not complete. */
+    public CompletionCertificate certificateFor(String publicKeyHex, String profileId) {
+        return completionCertService.checkAndIssue(publicKeyHex, profileId);
+    }
+
     private void ensureProfile(String publicKeyHex, String profileId) {
         if (!profileRepo.existsById(new AymUserProfileId(publicKeyHex, profileId))) {
             byte[] saltBytes = new byte[32];

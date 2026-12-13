@@ -102,7 +102,7 @@ public class AymContentController {
                     auth.publicKeyHex(), body.profileId(), body.courseId(), body.status());
             if (cert != null) {
                 return ResponseEntity.ok(Map.of(
-                        "completionCertificate", Map.of("hash", cert.hash(), "verifyUrl", cert.verifyUrl())));
+                        "completionCertificate", certificateBody(cert)));
             }
             return ResponseEntity.ok().build();
         } catch (InvalidHandshakeException e) {
@@ -126,6 +126,31 @@ public class AymContentController {
         } catch (IOException e) {
             return ResponseEntity.badRequest().body("Could not read request body");
         }
+    }
+
+    /** Completion certificate, computed on demand (nothing stored). 204 if the season is not complete. */
+    @GetMapping("/certificate")
+    public ResponseEntity<?> getCertificate(@RequestParam String profileId, HttpServletRequest request) {
+        try {
+            AymHandshakeService.HandshakeResult auth = verifyHandshake(request, new byte[0]);
+            CompletionCertificate cert = contentService.certificateFor(auth.publicKeyHex(), profileId);
+            if (cert == null) {
+                return ResponseEntity.noContent().build();
+            }
+            return ResponseEntity.ok(Map.of("completionCertificate", certificateBody(cert)));
+        } catch (InvalidHandshakeException e) {
+            return ResponseEntity.status(401).body(e.getMessage());
+        }
+    }
+
+    private static Map<String, Object> certificateBody(CompletionCertificate cert) {
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("hash", cert.hash());
+        body.put("verifyUrl", cert.verifyUrl());
+        if (cert.completedAt() != null) {
+            body.put("completedAt", cert.completedAt().toString());
+        }
+        return body;
     }
 
     @GetMapping("/chapter-progress")
