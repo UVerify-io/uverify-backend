@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.25.0](https://github.com/UVerify-io/uverify-backend/compare/v1.24.3...v1.25.0) (2026-12-13)
+
+
+### Features
+
+* **aym:** chapter progress endpoint for story restore ([dbd1314](https://github.com/UVerify-io/uverify-backend/commit/dbd1314a27d123caa54ba1a947c1641174f194c5))
+* **aym:** chapter progress endpoint for story restore ([daefee7](https://github.com/UVerify-io/uverify-backend/commit/daefee726635816fe16c06b675eec08e3b88fb10))
+* **aym:** compute completion certificate on demand instead of storing it ([3ae8930](https://github.com/UVerify-io/uverify-backend/commit/3ae8930b48d68eb1275dce587ac90ebda0203af8))
+* **aym:** data minimisation and 24-month retention ([b27d42b](https://github.com/UVerify-io/uverify-backend/commit/b27d42be7f28c2170b76d871793510d68b01059c))
+* **aym:** data minimisation and 24-month retention ([9d28b6f](https://github.com/UVerify-io/uverify-backend/commit/9d28b6f4bd866a647f0083c990c54f725e754008))
+
+
+### Bug Fixes
+
+* **aym:** renumber chapter progress migration to V12, move bookmark logic into service ([4858533](https://github.com/UVerify-io/uverify-backend/commit/4858533b15d249c2198771b6d544766d225fd53d))
+
 ## [1.24.3](https://github.com/UVerify-io/uverify-backend/compare/v1.24.2...v1.24.3) (2026-10-22)
 
 
