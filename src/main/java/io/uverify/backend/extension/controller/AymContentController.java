@@ -26,10 +26,9 @@ import io.uverify.backend.extension.service.AymHandshakeService;
 import io.uverify.backend.extension.dto.aymvision.ContentItemDto;
 import io.uverify.backend.extension.dto.aymvision.ContentOwnershipDto;
 import io.uverify.backend.extension.dto.aymvision.CourseStateRequest;
-import io.uverify.backend.extension.entity.AymChapterProgressEntity;
 import io.uverify.backend.extension.exception.InvalidHandshakeException;
 import io.uverify.backend.extension.exception.ProfileNotFoundException;
-import io.uverify.backend.extension.repository.AymChapterProgressRepository;
+import io.uverify.backend.extension.service.AymChapterProgressService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +36,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -53,16 +51,16 @@ public class AymContentController {
 
     private final AymHandshakeService handshakeService;
     private final AymContentService contentService;
-    private final AymChapterProgressRepository chapterProgressRepository;
+    private final AymChapterProgressService chapterProgressService;
     private final ObjectMapper objectMapper;
 
     public AymContentController(AymHandshakeService handshakeService,
                              AymContentService contentService,
-                             AymChapterProgressRepository chapterProgressRepository,
+                             AymChapterProgressService chapterProgressService,
                              ObjectMapper objectMapper) {
         this.handshakeService = handshakeService;
         this.contentService = contentService;
-        this.chapterProgressRepository = chapterProgressRepository;
+        this.chapterProgressService = chapterProgressService;
         this.objectMapper = objectMapper;
     }
 
@@ -120,17 +118,9 @@ public class AymContentController {
             byte[] rawBody = request.getInputStream().readAllBytes();
             AymHandshakeService.HandshakeResult auth = verifyHandshake(request, rawBody);
             ChapterProgressRequest body = objectMapper.readValue(rawBody, ChapterProgressRequest.class);
-            chapterProgressRepository
-                    .findByPublicKeyAndProfileIdAndCourseId(auth.publicKeyHex(), body.profileId(), body.courseId())
-                    .ifPresentOrElse(existing -> {
-                        if (body.chapterIndex() > existing.getChapterIndex()) {
-                            existing.setChapterIndex(body.chapterIndex());
-                            existing.setUpdatedAt(Instant.now());
-                            chapterProgressRepository.save(existing);
-                        }
-                    }, () -> chapterProgressRepository.save(
-                            new AymChapterProgressEntity(auth.publicKeyHex(), body.profileId(), body.courseId(), body.chapterIndex())));
-            return ResponseEntity.ok().build();
+            boolean stored = chapterProgressService.record(
+                    auth.publicKeyHex(), body.profileId(), body.courseId(), body.chapterIndex());
+            return stored ? ResponseEntity.ok().build() : ResponseEntity.noContent().build();
         } catch (InvalidHandshakeException e) {
             return ResponseEntity.status(401).body(e.getMessage());
         } catch (IOException e) {
@@ -143,8 +133,8 @@ public class AymContentController {
                                                 HttpServletRequest request) {
         try {
             AymHandshakeService.HandshakeResult auth = verifyHandshake(request, new byte[0]);
-            List<Map<String, Object>> result = chapterProgressRepository
-                    .findByPublicKeyAndProfileId(auth.publicKeyHex(), profileId)
+            List<Map<String, Object>> result = chapterProgressService
+                    .list(auth.publicKeyHex(), profileId)
                     .stream()
                     .map(e -> Map.<String, Object>of("courseId", e.getCourseId(), "chapterIndex", e.getChapterIndex()))
                     .toList();
