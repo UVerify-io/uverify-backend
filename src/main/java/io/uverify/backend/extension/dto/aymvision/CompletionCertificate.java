@@ -18,4 +18,9 @@
 
 package io.uverify.backend.extension.dto.aymvision;
 
-public record CompletionCertificate(String hash, String verifyUrl) {}
+/** completedAt: when the last S1 episode was reported as finished (may be null). */
+public record CompletionCertificate(String hash, String verifyUrl, java.time.Instant completedAt) {
+    public CompletionCertificate(String hash, String verifyUrl) {
+        this(hash, verifyUrl, null);
+    }
+}

@@ -69,7 +69,9 @@ public class AymStripePurchaseService {
                     "client_reference_id does not match caller's profileHash");
         }
 
-        if (purchaseRepo.existsById(sessionId)) {
+        // Only a hash of the Stripe session id is stored (no readable link to Stripe)
+        String sessionKey = sessionKey(sessionId);
+        if (purchaseRepo.existsById(sessionKey)) {
             throw new SessionAlreadyUsedException(sessionId);
         }
 
@@ -80,12 +82,23 @@ public class AymStripePurchaseService {
 
         contentService.grantContent(publicKeyHex, profileId, contentId, "STRIPE");
 
-        purchaseRepo.save(new AymStripePurchaseEntity(sessionId, publicKeyHex, profileId, contentId));
+        purchaseRepo.save(new AymStripePurchaseEntity(sessionKey, publicKeyHex, profileId, contentId));
 
         List<String> ownedContent = contentService.getContent(publicKeyHex, profileId)
                 .stream().map(AymUserContentEntity::getContentId).toList();
 
         return new RedeemResult(contentId, ownedContent);
+    }
+
+    /** SHA-256 hex of the Stripe session id – used as the stored key for replay protection. */
+    static String sessionKey(String sessionId) {
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(sessionId.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(d);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     static String profileHash(String publicKeyHex, String profileId) {

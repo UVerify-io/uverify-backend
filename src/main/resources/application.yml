@@ -153,6 +153,10 @@ extensions:
     enabled: ${AYM_VISION_ENABLED:false}
     master-public-key: ${AYM_MASTER_PUBLIC_KEY:}
     ui-base-url: ${AYM_UI_BASE_URL:}
+    retention:
+      # delete AYM profile data after this many months without activity (0 = off)
+      inactive-months: ${AYM_RETENTION_INACTIVE_MONTHS:24}
+      cron: ${AYM_RETENTION_CRON:0 30 3 * * *}
     stripe:
       api-key: ${AYM_STRIPE_API_KEY:}
       products:

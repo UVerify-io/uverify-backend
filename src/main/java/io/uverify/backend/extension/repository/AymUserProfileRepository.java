@@ -25,5 +25,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface AymUserProfileRepository
         extends JpaRepository<AymUserProfileEntity, AymUserProfileId> {
 
-    java.util.Optional<AymUserProfileEntity> findByProfileHash(String profileHash);
+    /** Records activity for the inactivity-based deletion (retention). */
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query(
+            "update AymUserProfileEntity p set p.lastSeenAt = :now where p.publicKey = :publicKey and p.profileId = :profileId")
+    int touch(@org.springframework.data.repository.query.Param("publicKey") String publicKey,
+              @org.springframework.data.repository.query.Param("profileId") String profileId,
+              @org.springframework.data.repository.query.Param("now") java.time.Instant now);
+
+    java.util.List<AymUserProfileEntity> findByLastSeenAtBefore(java.time.Instant cutoff);
 }
