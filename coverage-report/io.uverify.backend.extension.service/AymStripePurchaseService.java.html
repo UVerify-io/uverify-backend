@@ -69,36 +69,49 @@ public class AymStripePurchaseService {
                     &quot;client_reference_id does not match caller's profileHash&quot;);
         }
 
-<span class="nc bnc" id="L72" title="All 2 branches missed.">        if (purchaseRepo.existsById(sessionId)) {</span>
-<span class="nc" id="L73">            throw new SessionAlreadyUsedException(sessionId);</span>
+        // Only a hash of the Stripe session id is stored (no readable link to Stripe)
+<span class="nc" id="L73">        String sessionKey = sessionKey(sessionId);</span>
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (purchaseRepo.existsById(sessionKey)) {</span>
+<span class="nc" id="L75">            throw new SessionAlreadyUsedException(sessionId);</span>
         }
 
-<span class="nc" id="L76">        String contentId = properties.getStripe().getProducts().get(info.productId());</span>
-<span class="nc bnc" id="L77" title="All 2 branches missed.">        if (contentId == null) {</span>
-<span class="nc" id="L78">            throw new KeyMismatchException(&quot;Unmapped Stripe product: &quot; + info.productId());</span>
+<span class="nc" id="L78">        String contentId = properties.getStripe().getProducts().get(info.productId());</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">        if (contentId == null) {</span>
+<span class="nc" id="L80">            throw new KeyMismatchException(&quot;Unmapped Stripe product: &quot; + info.productId());</span>
         }
 
-<span class="nc" id="L81">        contentService.grantContent(publicKeyHex, profileId, contentId, &quot;STRIPE&quot;);</span>
+<span class="nc" id="L83">        contentService.grantContent(publicKeyHex, profileId, contentId, &quot;STRIPE&quot;);</span>
 
-<span class="nc" id="L83">        purchaseRepo.save(new AymStripePurchaseEntity(sessionId, publicKeyHex, profileId, contentId));</span>
+<span class="nc" id="L85">        purchaseRepo.save(new AymStripePurchaseEntity(sessionKey, publicKeyHex, profileId, contentId));</span>
 
-<span class="nc" id="L85">        List&lt;String&gt; ownedContent = contentService.getContent(publicKeyHex, profileId)</span>
-<span class="nc" id="L86">                .stream().map(AymUserContentEntity::getContentId).toList();</span>
+<span class="nc" id="L87">        List&lt;String&gt; ownedContent = contentService.getContent(publicKeyHex, profileId)</span>
+<span class="nc" id="L88">                .stream().map(AymUserContentEntity::getContentId).toList();</span>
 
-<span class="nc" id="L88">        return new RedeemResult(contentId, ownedContent);</span>
+<span class="nc" id="L90">        return new RedeemResult(contentId, ownedContent);</span>
+    }
+
+    /** SHA-256 hex of the Stripe session id – used as the stored key for replay protection. */
+    static String sessionKey(String sessionId) {
+        try {
+<span class="fc" id="L96">            byte[] d = java.security.MessageDigest.getInstance(&quot;SHA-256&quot;)</span>
+<span class="fc" id="L97">                    .digest(sessionId.getBytes(StandardCharsets.UTF_8));</span>
+<span class="fc" id="L98">            return HexFormat.of().formatHex(d);</span>
+<span class="nc" id="L99">        } catch (java.security.NoSuchAlgorithmException e) {</span>
+<span class="nc" id="L100">            throw new IllegalStateException(e);</span>
+        }
     }
 
     static String profileHash(String publicKeyHex, String profileId) {
-<span class="nc" id="L92">        byte[] pubKeyBytes = HexFormat.of().parseHex(publicKeyHex.toLowerCase());</span>
-<span class="nc" id="L93">        byte[] profileBytes = profileId.getBytes(StandardCharsets.UTF_8);</span>
-<span class="nc" id="L94">        byte[] input = new byte[pubKeyBytes.length + profileBytes.length];</span>
-<span class="nc" id="L95">        System.arraycopy(pubKeyBytes, 0, input, 0, pubKeyBytes.length);</span>
-<span class="nc" id="L96">        System.arraycopy(profileBytes, 0, input, pubKeyBytes.length, profileBytes.length);</span>
-<span class="nc" id="L97">        Blake2bDigest digest = new Blake2bDigest(224);</span>
-<span class="nc" id="L98">        digest.update(input, 0, input.length);</span>
-<span class="nc" id="L99">        byte[] result = new byte[28];</span>
-<span class="nc" id="L100">        digest.doFinal(result, 0);</span>
-<span class="nc" id="L101">        return HexFormat.of().formatHex(result);</span>
+<span class="nc" id="L105">        byte[] pubKeyBytes = HexFormat.of().parseHex(publicKeyHex.toLowerCase());</span>
+<span class="nc" id="L106">        byte[] profileBytes = profileId.getBytes(StandardCharsets.UTF_8);</span>
+<span class="nc" id="L107">        byte[] input = new byte[pubKeyBytes.length + profileBytes.length];</span>
+<span class="nc" id="L108">        System.arraycopy(pubKeyBytes, 0, input, 0, pubKeyBytes.length);</span>
+<span class="nc" id="L109">        System.arraycopy(profileBytes, 0, input, pubKeyBytes.length, profileBytes.length);</span>
+<span class="nc" id="L110">        Blake2bDigest digest = new Blake2bDigest(224);</span>
+<span class="nc" id="L111">        digest.update(input, 0, input.length);</span>
+<span class="nc" id="L112">        byte[] result = new byte[28];</span>
+<span class="nc" id="L113">        digest.doFinal(result, 0);</span>
+<span class="nc" id="L114">        return HexFormat.of().formatHex(result);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -46,14 +46,14 @@ public class AymUserCourseStateEntity {
     @Column(name = &quot;status&quot;, length = 50, nullable = false)
     private String status;
 
-<span class="nc" id="L49">    @Column(name = &quot;reported_at&quot;, nullable = false)</span>
-<span class="nc" id="L50">    private Instant reportedAt = Instant.now();</span>
+<span class="fc" id="L49">    @Column(name = &quot;reported_at&quot;, nullable = false)</span>
+<span class="fc" id="L50">    private Instant reportedAt = Instant.now();</span>
 
-<span class="nc" id="L52">    public AymUserCourseStateEntity(String publicKey, String profileId, String courseId, String status) {</span>
-<span class="nc" id="L53">        this.publicKey = publicKey;</span>
-<span class="nc" id="L54">        this.profileId = profileId;</span>
-<span class="nc" id="L55">        this.courseId = courseId;</span>
-<span class="nc" id="L56">        this.status = status;</span>
-<span class="nc" id="L57">    }</span>
+<span class="fc" id="L52">    public AymUserCourseStateEntity(String publicKey, String profileId, String courseId, String status) {</span>
+<span class="fc" id="L53">        this.publicKey = publicKey;</span>
+<span class="fc" id="L54">        this.profileId = profileId;</span>
+<span class="fc" id="L55">        this.courseId = courseId;</span>
+<span class="fc" id="L56">        this.status = status;</span>
+<span class="fc" id="L57">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

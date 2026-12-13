@@ -60,55 +60,63 @@ public class AymContentService {
 <span class="nc" id="L60">        this.completionCertService = completionCertService;</span>
 <span class="nc" id="L61">    }</span>
 
+    @Transactional
     public List&lt;AymUserContentEntity&gt; getContent(String publicKeyHex, String profileId) {
-<span class="nc bnc" id="L64" title="All 2 branches missed.">        if (!profileRepo.existsById(new AymUserProfileId(publicKeyHex, profileId))) {</span>
-<span class="nc" id="L65">            throw new ProfileNotFoundException(publicKeyHex, profileId);</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">        if (!profileRepo.existsById(new AymUserProfileId(publicKeyHex, profileId))) {</span>
+<span class="nc" id="L66">            throw new ProfileNotFoundException(publicKeyHex, profileId);</span>
         }
-<span class="nc" id="L67">        return contentRepo.findByPublicKeyAndProfileId(publicKeyHex, profileId);</span>
+<span class="nc" id="L68">        profileRepo.touch(publicKeyHex, profileId, Instant.now());</span>
+<span class="nc" id="L69">        return contentRepo.findByPublicKeyAndProfileId(publicKeyHex, profileId);</span>
     }
 
     public boolean owns(String publicKeyHex, String profileId, String contentId) {
-<span class="nc" id="L71">        return contentRepo.existsByPublicKeyAndProfileIdAndContentId(publicKeyHex, profileId, contentId);</span>
+<span class="nc" id="L73">        return contentRepo.existsByPublicKeyAndProfileIdAndContentId(publicKeyHex, profileId, contentId);</span>
     }
 
     @Transactional
     public AymUserContentEntity grantContent(String publicKeyHex, String profileId, String contentId, String source) {
-<span class="nc bnc" id="L76" title="All 2 branches missed.">        if (contentRepo.existsByPublicKeyAndProfileIdAndContentId(publicKeyHex, profileId, contentId)) {</span>
-<span class="nc" id="L77">            throw new AlreadyOwnedException(contentId, profileId);</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">        if (contentRepo.existsByPublicKeyAndProfileIdAndContentId(publicKeyHex, profileId, contentId)) {</span>
+<span class="nc" id="L79">            throw new AlreadyOwnedException(contentId, profileId);</span>
         }
-<span class="nc" id="L79">        ensureProfile(publicKeyHex, profileId);</span>
-<span class="nc" id="L80">        return contentRepo.save(new AymUserContentEntity(publicKeyHex, profileId, contentId, source));</span>
+<span class="nc" id="L81">        ensureProfile(publicKeyHex, profileId);</span>
+<span class="nc" id="L82">        return contentRepo.save(new AymUserContentEntity(publicKeyHex, profileId, contentId, source));</span>
     }
 
     @Transactional
     public CompletionCertificate reportCourseState(String publicKeyHex, String profileId,
                                                     String courseId, String status) {
-<span class="nc" id="L86">        Optional&lt;AymUserCourseStateEntity&gt; existing =</span>
-<span class="nc" id="L87">                courseStateRepo.findByPublicKeyAndProfileIdAndCourseId(publicKeyHex, profileId, courseId);</span>
-<span class="nc" id="L88">        AymUserCourseStateEntity entity = existing</span>
-<span class="nc" id="L89">                .orElse(new AymUserCourseStateEntity(publicKeyHex, profileId, courseId, status));</span>
-<span class="nc" id="L90">        entity.setStatus(status);</span>
-<span class="nc" id="L91">        entity.setReportedAt(Instant.now());</span>
-<span class="nc" id="L92">        courseStateRepo.save(entity);</span>
-<span class="nc" id="L93">        return completionCertService.checkAndIssue(publicKeyHex, profileId);</span>
+<span class="nc" id="L88">        Optional&lt;AymUserCourseStateEntity&gt; existing =</span>
+<span class="nc" id="L89">                courseStateRepo.findByPublicKeyAndProfileIdAndCourseId(publicKeyHex, profileId, courseId);</span>
+<span class="nc" id="L90">        AymUserCourseStateEntity entity = existing</span>
+<span class="nc" id="L91">                .orElse(new AymUserCourseStateEntity(publicKeyHex, profileId, courseId, status));</span>
+<span class="nc" id="L92">        entity.setStatus(status);</span>
+<span class="nc" id="L93">        entity.setReportedAt(Instant.now());</span>
+<span class="nc" id="L94">        courseStateRepo.save(entity);</span>
+<span class="nc" id="L95">        profileRepo.touch(publicKeyHex, profileId, Instant.now());</span>
+<span class="nc" id="L96">        return completionCertService.checkAndIssue(publicKeyHex, profileId);</span>
+    }
+
+    /** Completion certificate for a profile (computed, not stored); null if not complete. */
+    public CompletionCertificate certificateFor(String publicKeyHex, String profileId) {
+<span class="nc" id="L101">        return completionCertService.checkAndIssue(publicKeyHex, profileId);</span>
     }
 
     private void ensureProfile(String publicKeyHex, String profileId) {
-<span class="nc bnc" id="L97" title="All 2 branches missed.">        if (!profileRepo.existsById(new AymUserProfileId(publicKeyHex, profileId))) {</span>
-<span class="nc" id="L98">            byte[] saltBytes = new byte[32];</span>
-<span class="nc" id="L99">            secureRandom.nextBytes(saltBytes);</span>
-<span class="nc" id="L100">            String salt = HexFormat.of().formatHex(saltBytes);</span>
-<span class="nc" id="L101">            String hash = blake2b224Hex((publicKeyHex + profileId).getBytes(StandardCharsets.UTF_8));</span>
-<span class="nc" id="L102">            profileRepo.save(new AymUserProfileEntity(publicKeyHex, profileId, salt, hash));</span>
+<span class="nc bnc" id="L105" title="All 2 branches missed.">        if (!profileRepo.existsById(new AymUserProfileId(publicKeyHex, profileId))) {</span>
+<span class="nc" id="L106">            byte[] saltBytes = new byte[32];</span>
+<span class="nc" id="L107">            secureRandom.nextBytes(saltBytes);</span>
+<span class="nc" id="L108">            String salt = HexFormat.of().formatHex(saltBytes);</span>
+            // profile_hash is no longer stored: the public profile lookup was removed (data minimisation)
+<span class="nc" id="L110">            profileRepo.save(new AymUserProfileEntity(publicKeyHex, profileId, salt, null));</span>
         }
-<span class="nc" id="L104">    }</span>
+<span class="nc" id="L112">    }</span>
 
     static String blake2b224Hex(byte[] data) {
-<span class="nc" id="L107">        Blake2bDigest digest = new Blake2bDigest(224);</span>
-<span class="nc" id="L108">        digest.update(data, 0, data.length);</span>
-<span class="nc" id="L109">        byte[] result = new byte[28];</span>
-<span class="nc" id="L110">        digest.doFinal(result, 0);</span>
-<span class="nc" id="L111">        return HexFormat.of().formatHex(result);</span>
+<span class="nc" id="L115">        Blake2bDigest digest = new Blake2bDigest(224);</span>
+<span class="nc" id="L116">        digest.update(data, 0, data.length);</span>
+<span class="nc" id="L117">        byte[] result = new byte[28];</span>
+<span class="nc" id="L118">        digest.doFinal(result, 0);</span>
+<span class="nc" id="L119">        return HexFormat.of().formatHex(result);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

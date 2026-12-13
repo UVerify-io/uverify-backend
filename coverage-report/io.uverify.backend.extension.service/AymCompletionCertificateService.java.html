@@ -18,89 +18,67 @@
 
 package io.uverify.backend.extension.service;
 
-import io.uverify.backend.extension.entity.AymCompletionCertEntity;
-import io.uverify.backend.extension.repository.AymCompletionCertRepository;
 import io.uverify.backend.extension.dto.aymvision.CompletionCertificate;
-import io.uverify.backend.extension.config.AymVisionProperties;
 import io.uverify.backend.extension.entity.AymUserCourseStateEntity;
 import io.uverify.backend.extension.repository.AymUserCourseStateRepository;
-import io.uverify.backend.extension.entity.AymUserProfileId;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
+import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
-<span class="nc" id="L42">@Slf4j</span>
+/**
+ * S1 completion certificate.
+ *
+ * Nothing is stored: the certificate is derived on request from the course-state
+ * records (&quot;episode finished&quot;). The hash is deterministic for a profile, so the app
+ * can fetch it again at any time (e.g. after moving to a new device).
+ * No verify URL and no on-chain anchoring for now (would require a separate review).
+ */
 @Service
 @ConditionalOnProperty(value = &quot;extensions.aym-vision.enabled&quot;, havingValue = &quot;true&quot;)
 public class AymCompletionCertificateService {
 
-<span class="nc" id="L47">    private static final List&lt;String&gt; S1_EPISODES = List.of(&quot;s1e01&quot;, &quot;s1e02&quot;, &quot;s1e03&quot;, &quot;s1e04&quot;, &quot;s1e05&quot;);</span>
+<span class="fc" id="L49">    private static final List&lt;String&gt; S1_EPISODES = List.of(&quot;s1e01&quot;, &quot;s1e02&quot;, &quot;s1e03&quot;, &quot;s1e04&quot;, &quot;s1e05&quot;);</span>
 
     private final AymUserCourseStateRepository courseStateRepo;
-    private final AymCompletionCertRepository certRepo;
-    private final AymCertificateIssuer issuer;
-    private final AymVisionProperties properties;
 
-    public AymCompletionCertificateService(AymUserCourseStateRepository courseStateRepo,
-                                        AymCompletionCertRepository certRepo,
-                                        AymCertificateIssuer issuer,
-<span class="nc" id="L57">                                        AymVisionProperties properties) {</span>
-<span class="nc" id="L58">        this.courseStateRepo = courseStateRepo;</span>
-<span class="nc" id="L59">        this.certRepo = certRepo;</span>
-<span class="nc" id="L60">        this.issuer = issuer;</span>
-<span class="nc" id="L61">        this.properties = properties;</span>
-<span class="nc" id="L62">    }</span>
+<span class="fc" id="L53">    public AymCompletionCertificateService(AymUserCourseStateRepository courseStateRepo) {</span>
+<span class="fc" id="L54">        this.courseStateRepo = courseStateRepo;</span>
+<span class="fc" id="L55">    }</span>
 
     /**
-     * Returns the S1 completion certificate if all 5 episodes are finished; null otherwise.
-     * Idempotent: if already issued, returns the existing certificate without re-issuing.
+     * Returns the S1 completion certificate if all S1 episodes are finished; null otherwise.
+     * Computed on demand – no database write.
      */
-    @Transactional
     public CompletionCertificate checkAndIssue(String publicKeyHex, String profileId) {
-<span class="nc" id="L70">        AymUserProfileId id = new AymUserProfileId(publicKeyHex, profileId);</span>
+<span class="fc" id="L62">        Map&lt;String, Instant&gt; finished = courseStateRepo.findByPublicKeyAndProfileId(publicKeyHex, profileId)</span>
+<span class="fc" id="L63">                .stream()</span>
+<span class="fc" id="L64">                .filter(s -&gt; &quot;FINISHED&quot;.equalsIgnoreCase(s.getStatus()))</span>
+<span class="fc" id="L65">                .collect(Collectors.toMap(AymUserCourseStateEntity::getCourseId,</span>
+<span class="nc" id="L66">                        AymUserCourseStateEntity::getReportedAt, (a, b) -&gt; a));</span>
 
-<span class="nc" id="L72">        return certRepo.findById(id)</span>
-<span class="nc" id="L73">                .map(e -&gt; new CompletionCertificate(e.getCertHash(), e.getVerifyUrl()))</span>
-<span class="nc" id="L74">                .orElseGet(() -&gt; issueIfComplete(publicKeyHex, profileId, id));</span>
-    }
-
-    private CompletionCertificate issueIfComplete(String publicKeyHex, String profileId, AymUserProfileId id) {
-<span class="nc" id="L78">        Set&lt;String&gt; finished = courseStateRepo.findByPublicKeyAndProfileId(publicKeyHex, profileId)</span>
-<span class="nc" id="L79">                .stream()</span>
-<span class="nc" id="L80">                .filter(s -&gt; &quot;FINISHED&quot;.equalsIgnoreCase(s.getStatus()))</span>
-<span class="nc" id="L81">                .map(AymUserCourseStateEntity::getCourseId)</span>
-<span class="nc" id="L82">                .collect(Collectors.toSet());</span>
-
-<span class="nc bnc" id="L84" title="All 2 branches missed.">        if (!finished.containsAll(S1_EPISODES)) {</span>
-<span class="nc" id="L85">            return null;</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (!finished.keySet().containsAll(S1_EPISODES)) {</span>
+<span class="fc" id="L69">            return null;</span>
         }
 
-<span class="nc" id="L88">        String hash = sha256Hex((publicKeyHex + profileId + &quot;s1-complete&quot;).getBytes(StandardCharsets.UTF_8));</span>
-<span class="nc" id="L89">        String verifyUrl = properties.getUiBaseUrl() + &quot;/verify/&quot; + hash</span>
-                + &quot;?pk=&quot; + publicKeyHex + &quot;&amp;profileId=&quot; + profileId + &quot;&amp;season=s1&quot;;
-
-<span class="nc" id="L92">        issuer.issue(hash, Map.of(&quot;profileId&quot;, profileId, &quot;season&quot;, &quot;s1&quot;, &quot;type&quot;, &quot;completion&quot;));</span>
-<span class="nc" id="L93">        log.info(&quot;Issued S1 completion certificate for profile {}&quot;, profileId);</span>
-
-<span class="nc" id="L95">        certRepo.save(new AymCompletionCertEntity(publicKeyHex, profileId, hash, verifyUrl));</span>
-<span class="nc" id="L96">        return new CompletionCertificate(hash, verifyUrl);</span>
+<span class="fc" id="L72">        String hash = sha256Hex((publicKeyHex + profileId + &quot;s1-complete&quot;).getBytes(StandardCharsets.UTF_8));</span>
+<span class="fc" id="L73">        Instant completedAt = S1_EPISODES.stream().map(finished::get).max(Comparator.naturalOrder()).orElse(null);</span>
+<span class="fc" id="L74">        return new CompletionCertificate(hash, &quot;&quot;, completedAt);</span>
     }
 
     private static String sha256Hex(byte[] data) {
         try {
-<span class="nc" id="L101">            return HexFormat.of().formatHex(MessageDigest.getInstance(&quot;SHA-256&quot;).digest(data));</span>
-<span class="nc" id="L102">        } catch (NoSuchAlgorithmException e) {</span>
-<span class="nc" id="L103">            throw new IllegalStateException(&quot;SHA-256 not available&quot;, e);</span>
+<span class="fc" id="L79">            return HexFormat.of().formatHex(MessageDigest.getInstance(&quot;SHA-256&quot;).digest(data));</span>
+<span class="nc" id="L80">        } catch (NoSuchAlgorithmException e) {</span>
+<span class="nc" id="L81">            throw new IllegalStateException(&quot;SHA-256 not available&quot;, e);</span>
         }
     }
 }

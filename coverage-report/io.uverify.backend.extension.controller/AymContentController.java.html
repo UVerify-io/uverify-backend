@@ -102,7 +102,7 @@ public class AymContentController {
 <span class="nc" id="L102">                    auth.publicKeyHex(), body.profileId(), body.courseId(), body.status());</span>
 <span class="nc bnc" id="L103" title="All 2 branches missed.">            if (cert != null) {</span>
 <span class="nc" id="L104">                return ResponseEntity.ok(Map.of(</span>
-<span class="nc" id="L105">                        &quot;completionCertificate&quot;, Map.of(&quot;hash&quot;, cert.hash(), &quot;verifyUrl&quot;, cert.verifyUrl())));</span>
+<span class="nc" id="L105">                        &quot;completionCertificate&quot;, certificateBody(cert)));</span>
             }
 <span class="nc" id="L107">            return ResponseEntity.ok().build();</span>
 <span class="nc" id="L108">        } catch (InvalidHandshakeException e) {</span>
@@ -128,33 +128,58 @@ public class AymContentController {
         }
     }
 
+    /** Completion certificate, computed on demand (nothing stored). 204 if the season is not complete. */
+    @GetMapping(&quot;/certificate&quot;)
+    public ResponseEntity&lt;?&gt; getCertificate(@RequestParam String profileId, HttpServletRequest request) {
+        try {
+<span class="nc" id="L135">            AymHandshakeService.HandshakeResult auth = verifyHandshake(request, new byte[0]);</span>
+<span class="nc" id="L136">            CompletionCertificate cert = contentService.certificateFor(auth.publicKeyHex(), profileId);</span>
+<span class="nc bnc" id="L137" title="All 2 branches missed.">            if (cert == null) {</span>
+<span class="nc" id="L138">                return ResponseEntity.noContent().build();</span>
+            }
+<span class="nc" id="L140">            return ResponseEntity.ok(Map.of(&quot;completionCertificate&quot;, certificateBody(cert)));</span>
+<span class="nc" id="L141">        } catch (InvalidHandshakeException e) {</span>
+<span class="nc" id="L142">            return ResponseEntity.status(401).body(e.getMessage());</span>
+        }
+    }
+
+    private static Map&lt;String, Object&gt; certificateBody(CompletionCertificate cert) {
+<span class="nc" id="L147">        Map&lt;String, Object&gt; body = new java.util.LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L148">        body.put(&quot;hash&quot;, cert.hash());</span>
+<span class="nc" id="L149">        body.put(&quot;verifyUrl&quot;, cert.verifyUrl());</span>
+<span class="nc bnc" id="L150" title="All 2 branches missed.">        if (cert.completedAt() != null) {</span>
+<span class="nc" id="L151">            body.put(&quot;completedAt&quot;, cert.completedAt().toString());</span>
+        }
+<span class="nc" id="L153">        return body;</span>
+    }
+
     @GetMapping(&quot;/chapter-progress&quot;)
     public ResponseEntity&lt;?&gt; getChapterProgress(@RequestParam String profileId,
                                                 HttpServletRequest request) {
         try {
-<span class="nc" id="L135">            AymHandshakeService.HandshakeResult auth = verifyHandshake(request, new byte[0]);</span>
-<span class="nc" id="L136">            List&lt;Map&lt;String, Object&gt;&gt; result = chapterProgressService</span>
-<span class="nc" id="L137">                    .list(auth.publicKeyHex(), profileId)</span>
-<span class="nc" id="L138">                    .stream()</span>
-<span class="nc" id="L139">                    .map(e -&gt; Map.&lt;String, Object&gt;of(&quot;courseId&quot;, e.getCourseId(), &quot;chapterIndex&quot;, e.getChapterIndex()))</span>
-<span class="nc" id="L140">                    .toList();</span>
-<span class="nc" id="L141">            return ResponseEntity.ok(result);</span>
-<span class="nc" id="L142">        } catch (InvalidHandshakeException e) {</span>
-<span class="nc" id="L143">            return ResponseEntity.status(401).body(e.getMessage());</span>
+<span class="nc" id="L160">            AymHandshakeService.HandshakeResult auth = verifyHandshake(request, new byte[0]);</span>
+<span class="nc" id="L161">            List&lt;Map&lt;String, Object&gt;&gt; result = chapterProgressService</span>
+<span class="nc" id="L162">                    .list(auth.publicKeyHex(), profileId)</span>
+<span class="nc" id="L163">                    .stream()</span>
+<span class="nc" id="L164">                    .map(e -&gt; Map.&lt;String, Object&gt;of(&quot;courseId&quot;, e.getCourseId(), &quot;chapterIndex&quot;, e.getChapterIndex()))</span>
+<span class="nc" id="L165">                    .toList();</span>
+<span class="nc" id="L166">            return ResponseEntity.ok(result);</span>
+<span class="nc" id="L167">        } catch (InvalidHandshakeException e) {</span>
+<span class="nc" id="L168">            return ResponseEntity.status(401).body(e.getMessage());</span>
         }
     }
 
     private AymHandshakeService.HandshakeResult verifyHandshake(HttpServletRequest request, byte[] body) {
-<span class="nc" id="L148">        String publicKey = request.getHeader(HEADER_PUBLIC_KEY);</span>
-<span class="nc" id="L149">        String nonce = request.getHeader(HEADER_NONCE);</span>
-<span class="nc" id="L150">        String signature = request.getHeader(HEADER_SIGNATURE);</span>
-<span class="nc" id="L151">        String method = request.getMethod();</span>
-<span class="nc" id="L152">        String path = request.getRequestURI();</span>
-<span class="nc" id="L153">        String query = request.getQueryString();</span>
-<span class="nc bnc" id="L154" title="All 4 branches missed.">        if (query != null &amp;&amp; !query.isEmpty()) {</span>
-<span class="nc" id="L155">            path = path + &quot;?&quot; + query;</span>
+<span class="nc" id="L173">        String publicKey = request.getHeader(HEADER_PUBLIC_KEY);</span>
+<span class="nc" id="L174">        String nonce = request.getHeader(HEADER_NONCE);</span>
+<span class="nc" id="L175">        String signature = request.getHeader(HEADER_SIGNATURE);</span>
+<span class="nc" id="L176">        String method = request.getMethod();</span>
+<span class="nc" id="L177">        String path = request.getRequestURI();</span>
+<span class="nc" id="L178">        String query = request.getQueryString();</span>
+<span class="nc bnc" id="L179" title="All 4 branches missed.">        if (query != null &amp;&amp; !query.isEmpty()) {</span>
+<span class="nc" id="L180">            path = path + &quot;?&quot; + query;</span>
         }
-<span class="nc" id="L157">        return handshakeService.verify(publicKey, nonce, signature, method, path, body);</span>
+<span class="nc" id="L182">        return handshakeService.verify(publicKey, nonce, signature, method, path, body);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

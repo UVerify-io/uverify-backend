@@ -57,21 +57,22 @@ public class AymChapterProgressService {
 <span class="fc bfc" id="L57" title="All 2 branches covered.">        if (!profileRepo.existsById(new AymUserProfileId(publicKeyHex, profileId))) {</span>
 <span class="fc" id="L58">            return false;</span>
         }
-<span class="fc" id="L60">        chapterProgressRepo</span>
-<span class="fc" id="L61">                .findByPublicKeyAndProfileIdAndCourseId(publicKeyHex, profileId, courseId)</span>
-<span class="fc" id="L62">                .ifPresentOrElse(existing -&gt; {</span>
-<span class="fc bfc" id="L63" title="All 2 branches covered.">                    if (chapterIndex &gt; existing.getChapterIndex()) {</span>
-<span class="fc" id="L64">                        existing.setChapterIndex(chapterIndex);</span>
-<span class="fc" id="L65">                        existing.setUpdatedAt(Instant.now());</span>
-<span class="fc" id="L66">                        chapterProgressRepo.save(existing);</span>
+<span class="fc" id="L60">        profileRepo.touch(publicKeyHex, profileId, Instant.now());</span>
+<span class="fc" id="L61">        chapterProgressRepo</span>
+<span class="fc" id="L62">                .findByPublicKeyAndProfileIdAndCourseId(publicKeyHex, profileId, courseId)</span>
+<span class="fc" id="L63">                .ifPresentOrElse(existing -&gt; {</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">                    if (chapterIndex &gt; existing.getChapterIndex()) {</span>
+<span class="fc" id="L65">                        existing.setChapterIndex(chapterIndex);</span>
+<span class="fc" id="L66">                        existing.setUpdatedAt(Instant.now());</span>
+<span class="fc" id="L67">                        chapterProgressRepo.save(existing);</span>
                     }
-<span class="fc" id="L68">                }, () -&gt; chapterProgressRepo.save(</span>
+<span class="fc" id="L69">                }, () -&gt; chapterProgressRepo.save(</span>
                         new AymChapterProgressEntity(publicKeyHex, profileId, courseId, chapterIndex)));
-<span class="fc" id="L70">        return true;</span>
+<span class="fc" id="L71">        return true;</span>
     }
 
     public List&lt;AymChapterProgressEntity&gt; list(String publicKeyHex, String profileId) {
-<span class="nc" id="L74">        return chapterProgressRepo.findByPublicKeyAndProfileId(publicKeyHex, profileId);</span>
+<span class="nc" id="L75">        return chapterProgressRepo.findByPublicKeyAndProfileId(publicKeyHex, profileId);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

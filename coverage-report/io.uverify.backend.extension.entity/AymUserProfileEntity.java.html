@@ -45,14 +45,17 @@ public class AymUserProfileEntity {
     @Column(name = &quot;profile_hash&quot;, length = 56)
     private String profileHash;
 
-<span class="nc" id="L48">    @Column(name = &quot;created_at&quot;, nullable = false)</span>
-<span class="nc" id="L49">    private Instant createdAt = Instant.now();</span>
+<span class="fc" id="L48">    @Column(name = &quot;created_at&quot;, nullable = false)</span>
+<span class="fc" id="L49">    private Instant createdAt = Instant.now();</span>
 
-<span class="nc" id="L51">    public AymUserProfileEntity(String publicKey, String profileId, String salt, String profileHash) {</span>
-<span class="nc" id="L52">        this.publicKey = publicKey;</span>
-<span class="nc" id="L53">        this.profileId = profileId;</span>
-<span class="nc" id="L54">        this.salt = salt;</span>
-<span class="nc" id="L55">        this.profileHash = profileHash;</span>
-<span class="nc" id="L56">    }</span>
+<span class="fc" id="L51">    @Column(name = &quot;last_seen_at&quot;, nullable = false)</span>
+<span class="fc" id="L52">    private Instant lastSeenAt = Instant.now();</span>
+
+<span class="fc" id="L54">    public AymUserProfileEntity(String publicKey, String profileId, String salt, String profileHash) {</span>
+<span class="fc" id="L55">        this.publicKey = publicKey;</span>
+<span class="fc" id="L56">        this.profileId = profileId;</span>
+<span class="fc" id="L57">        this.salt = salt;</span>
+<span class="fc" id="L58">        this.profileHash = profileHash;</span>
+<span class="fc" id="L59">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
