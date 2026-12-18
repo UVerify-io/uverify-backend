@@ -11,6 +11,15 @@ updates:
     groups:
       maven-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Yano's scalus bridge is compiled against one scalus version (1.1.1 up to Yano 0.1.0-pre22).
+      # Move scalus only together with a Yano release that bundles the new one.
+      - dependency-name: "org.scalus:*"
+      # yaci-store 2.x runs on Spring Boot 3. Boot 4 and springdoc 3 (Boot 4 only) wait for yaci-store 3.
+      - dependency-name: "org.springframework.boot:*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "org.springdoc:*"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: chore
       include: scope
