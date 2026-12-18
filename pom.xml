@@ -53,6 +53,9 @@
         <version.springdoc-openapi>2.8.17</version.springdoc-openapi>
         <version.lombok>1.18.48</version.lombok>
         <version.spring-dotenv>5.1.0</version.spring-dotenv>
+        <rest-assured.version>7.0.0</rest-assured.version>
+        <!-- rest-assured 7 is built on Groovy 5, Spring Boot 3.5 would otherwise manage Groovy 4 -->
+        <groovy.version>5.1.3</groovy.version>
         <version.cardano-client-lib>0.8.0-pre8</version.cardano-client-lib>
         <version.yaci-store>2.0.2.1</version.yaci-store>
         <version.yano>0.1.0-pre22</version.yano>
@@ -237,7 +240,15 @@
         <dependency>
             <groupId>io.rest-assured</groupId>
             <artifactId>rest-assured</artifactId>
-            <version>5.5.0</version>
+            <version>${rest-assured.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Optional since rest-assured 7, needed for jsonPath() and body() assertions -->
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>json-path-gpath</artifactId>
+            <version>${rest-assured.version}</version>
             <scope>test</scope>
         </dependency>
 
