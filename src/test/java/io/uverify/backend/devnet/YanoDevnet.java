@@ -79,6 +79,10 @@ public final class YanoDevnet {
                 .runtimeOption(YanoPropertyKeys.Ledger.EPOCH_PARAMS_TRACKING_ENABLED, false)
                 .runtimeOption(YanoPropertyKeys.BlockProducer.TX_EVALUATION, true)
                 .runtimeOption(YanoPropertyKeys.BlockProducer.SCRIPT_EVALUATOR, SCRIPT_EVALUATOR)
+                // Since 0.1.0-pre22 the default ledger engine is java-julc. With the static protocol
+                // parameters above it rejects every transaction with "protocol parameter
+                // coinsPerUtxoSize is missing". Keep the scalus engine that earlier releases used.
+                .runtimeOption(YanoPropertyKeys.Validation.ENGINE, "scalus")
                 .build();
         config.yanoConfig().setTxEvaluationEnabled(true);
         // A devnet has no upstream peer. With the default forwarding policy the runtime still
