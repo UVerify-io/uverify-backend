@@ -52,7 +52,7 @@
         <version.spring-boot>3.5.16</version.spring-boot>
         <version.springdoc-openapi>2.8.17</version.springdoc-openapi>
         <version.lombok>1.18.48</version.lombok>
-        <version.spring-dotenv>4.0.0</version.spring-dotenv>
+        <version.spring-dotenv>5.1.0</version.spring-dotenv>
         <version.cardano-client-lib>0.8.0-pre8</version.cardano-client-lib>
         <version.yaci-store>2.0.2.1</version.yaci-store>
         <version.yano>0.1.0-pre22</version.yano>
@@ -204,7 +204,7 @@
 
         <dependency>
             <groupId>me.paulschwarz</groupId>
-            <artifactId>spring-dotenv</artifactId>
+            <artifactId>springboot3-dotenv</artifactId>
             <version>${version.spring-dotenv}</version>
         </dependency>
 
