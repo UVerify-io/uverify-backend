@@ -50,6 +50,7 @@ public final class YanoDevnet {
     public static final String TEST_BOOTSTRAP_TOKEN = "uverify_proxy_test_token";
     private static final String SCRIPT_EVALUATOR = "scalus";
     private static final Duration TRANSACTION_TIMEOUT = Duration.ofSeconds(60);
+    private static final long UTXO_LAG_TASK_DELAY_SECONDS = Duration.ofDays(365).toSeconds();
 
     private static YanoDevnet instance;
 
@@ -83,6 +84,11 @@ public final class YanoDevnet {
                 // parameters above it rejects every transaction with "protocol parameter
                 // coinsPerUtxoSize is missing". Keep the scalus engine that earlier releases used.
                 .runtimeOption(YanoPropertyKeys.Validation.ENGINE, "scalus")
+                // A snapshot restore pauses the UTXO background services but not the lag metric
+                // task, and only cancels it without waiting. A tick that reads RocksDB while the
+                // restore swaps the database crashes the JVM with a SIGSEGV in DBImpl::GetImpl.
+                // The task has no off switch, so schedule its first tick beyond any test run.
+                .runtimeOption(YanoPropertyKeys.Utxo.METRICS_LAG_LOG_SECONDS, UTXO_LAG_TASK_DELAY_SECONDS)
                 .build();
         config.yanoConfig().setTxEvaluationEnabled(true);
         // A devnet has no upstream peer. With the default forwarding policy the runtime still

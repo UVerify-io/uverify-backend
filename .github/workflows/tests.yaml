@@ -80,6 +80,28 @@ jobs:
         run: |
           ./mvnw clean verify
 
+      # A crashing test JVM leaves its native stderr only in surefire's dumpstream files
+      - name: 🩺 Show crash output of the test JVM
+        if: failure()
+        run: |
+          for dump in target/surefire-reports/*.dumpstream hs_err_pid*.log; do
+            [ -f "$dump" ] || continue
+            echo "::group::$dump"
+            tail -n 200 "$dump"
+            echo "::endgroup::"
+          done
+
+      - name: 📦 Upload test diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-diagnostics-${{ github.run_attempt }}
+          path: |
+            target/surefire-reports/
+            hs_err_pid*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: ✅ Generate JaCoCo Badge
         uses: cicirello/jacoco-badge-generator@v2
         if: github.ref == 'refs/heads/main'

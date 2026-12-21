@@ -1,0 +1,227 @@
+/*
+ * Copied from yaci-core 0.5.0-pre17 (https://github.com/bloxbean/yaci), MIT License,
+ * Copyright (c) 2024 BloxBean Project.
+ *
+ * Test-only patch for bloxbean/yaci#264. Test classes come first on the classpath, so the embedded
+ * yaci-store sync uses this copy. Upstream drops a RequestRange that chain-sync sets while the previous
+ * batch is still streaming (RollForward N+1 can overtake BatchDone N on the mux), and the sync then stops
+ * for good. The devnet hits this every few hundred blocks under CPU contention. The patch keeps such a
+ * range pending and sends it once the batch ends. Delete this file once a yaci-core release with the fix
+ * reaches the test classpath through Yano.
+ */
+package com.bloxbean.cardano.yaci.core.protocol.blockfetch;
+
+import com.bloxbean.cardano.yaci.core.common.EraUtil;
+import com.bloxbean.cardano.yaci.core.common.GenesisConfig;
+import com.bloxbean.cardano.yaci.core.exception.BlockParseRuntimeException;
+import com.bloxbean.cardano.yaci.core.model.Block;
+import com.bloxbean.cardano.yaci.core.model.BlockHeader;
+import com.bloxbean.cardano.yaci.core.model.Era;
+import com.bloxbean.cardano.yaci.core.model.byron.ByronEbBlock;
+import com.bloxbean.cardano.yaci.core.model.byron.ByronMainBlock;
+import com.bloxbean.cardano.yaci.core.model.serializers.BlockHeaderSerializer;
+import com.bloxbean.cardano.yaci.core.model.serializers.BlockSerializer;
+import com.bloxbean.cardano.yaci.core.model.serializers.ByronBlockSerializer;
+import com.bloxbean.cardano.yaci.core.model.serializers.ByronEbBlockSerializer;
+import com.bloxbean.cardano.yaci.core.protocol.Agent;
+import com.bloxbean.cardano.yaci.core.protocol.Message;
+import com.bloxbean.cardano.yaci.core.protocol.blockfetch.messages.*;
+import com.bloxbean.cardano.yaci.core.protocol.chainsync.messages.Point;
+import lombok.extern.slf4j.Slf4j;
+
+import static com.bloxbean.cardano.yaci.core.protocol.blockfetch.BlockfetchState.Idle;
+
+@Slf4j
+public class BlockfetchAgent extends Agent<BlockfetchAgentListener> {
+    private Point from;
+    private Point to;
+    private Point pendingFrom;
+    private Point pendingTo;
+    private boolean shutDown;
+    private final long startTime;
+    private long counter;
+    private long errorBlks;
+
+    public BlockfetchAgent() {
+        this(true);
+    }
+    public BlockfetchAgent(boolean isClient) {
+        super(isClient);
+        this.currentState = Idle;
+
+        this.startTime = System.currentTimeMillis();
+    }
+
+    @Override
+    public int getProtocolId() {
+        return 3;
+    }
+
+    @Override
+    public Message buildNextMessage() {
+        if (shutDown)
+            return new ClientDone();
+
+        switch ((BlockfetchState) currentState) {
+            case Idle:
+                if (from != null && to != null) {
+                    return new RequestRange(from, to);
+                } else
+                    return null;
+            default:
+                return null;
+        }
+    }
+
+    @Override
+    public void processResponse(Message message) {
+        if (message == null) return;
+        if (message instanceof StartBatch) {
+            if (log.isDebugEnabled())
+                log.debug("Batch starting !!!");
+            onBachStart();
+        } else if (message instanceof BatchDone) { //Blocks found
+            if (log.isDebugEnabled())
+                log.debug("BatchDone >> {}", message);
+            onBatchDone();
+        } else if (message instanceof NoBlocks) {
+            if (log.isDebugEnabled()) {
+                log.debug("NoBlocks {}", message);
+                log.debug("NoBlocks : {} to {}", from, to);
+            }
+
+            log.warn("NoBlocks : {} to {}", from, to);
+            onNoBlocks(from, to);
+            sendPendingRange();
+        } else if (message instanceof MsgBlock) {
+            if (log.isDebugEnabled())
+                log.debug("Msg block");
+            onReceiveBlocks((MsgBlock) message);
+        }
+    }
+
+    private void onNoBlocks(Point fromPoint, Point toPoint) {
+        getAgentListeners().stream()
+                .forEach(blockfetchAgentListener -> blockfetchAgentListener.noBlockFound(fromPoint, toPoint));
+    }
+
+    private void onBachStart() {
+        getAgentListeners().stream().forEach(blockfetchAgentListener -> blockfetchAgentListener.batchStarted());
+    }
+
+    private void onReceiveBlocks(MsgBlock message) {
+        byte[] body = message.getBytes();
+
+        try {
+            int eraValue = EraUtil.getEraValue(body);
+            Era era = EraUtil.getEra(eraValue);
+
+            if (era == Era.Byron) {
+                if (eraValue == 0) { //Epoch boundry block
+                    ByronEbBlock block = ByronEbBlockSerializer.INSTANCE.deserialize(body);
+
+                    //move from cursor
+                    counter++;
+                    getAgentListeners().stream().forEach(blockfetchAgentListener -> blockfetchAgentListener.byronEbBlockFound(block));
+
+                    long absoluteSlot = GenesisConfig.getInstance().absoluteSlot(Era.Byron,
+                            block.getHeader().getConsensusData().getEpoch(), 0);
+                    this.from = new Point(absoluteSlot, block.getHeader().getBlockHash());
+                } else if (eraValue == 1) {
+                    ByronMainBlock block = ByronBlockSerializer.INSTANCE.deserialize(body);
+
+                    //move from cursor
+                    counter++;
+                    getAgentListeners().stream().forEach(blockfetchAgentListener -> blockfetchAgentListener.byronBlockFound(block));
+
+                    long absoluteSlot = GenesisConfig.getInstance().absoluteSlot(Era.Byron,
+                            block.getHeader().getConsensusData().getSlotId().getEpoch(),
+                            block.getHeader().getConsensusData().getSlotId().getSlot());
+                    this.from = new Point(absoluteSlot, block.getHeader().getBlockHash());
+                }
+            } else {
+                Block block = BlockSerializer.INSTANCE.deserialize(body);
+                if (log.isDebugEnabled())
+                    log.info("Block >> {}, {}, {}", eraValue, block.getHeader().getHeaderBody().getBlockNumber(), block.getHeader().getHeaderBody().getSlot());
+
+                //move from cursor
+                counter++;
+                getAgentListeners().stream().forEach(blockfetchAgentListener -> blockfetchAgentListener.blockFound(block));
+                this.from = new Point(block.getHeader().getHeaderBody().getSlot(), block.getHeader().getHeaderBody().getBlockHash());
+            }
+        } catch (Exception e) {
+            errorBlks++;
+            log.error("Error in parsing", e);
+
+            Long blockNumber = null;
+            //Catch exception to avoid exception propagation
+            try {
+                // Diagnostics must not decode the failing transaction data again.
+                BlockHeader blockHeader = BlockHeaderSerializer.INSTANCE.deserializeHeaderOfBlock(body);
+                log.error("BlockHeader >> Block No: " + blockHeader.getHeaderBody().getBlockNumber() + ", Slot: " + blockHeader.getHeaderBody().getSlot());
+                blockNumber = blockHeader.getHeaderBody().getBlockNumber();
+            } catch (Exception | StackOverflowError e1) {
+                log.error("Error in parsing block header", e1);
+            }
+
+            var blockParseException = new BlockParseRuntimeException(blockNumber, body, e);
+            getAgentListeners().stream().forEach(blockfetchAgentListener -> blockfetchAgentListener.onParsingError(blockParseException));
+        }
+    }
+
+    private void onBatchDone() {
+        getAgentListeners().stream().forEach(blockfetchAgentListener -> blockfetchAgentListener.batchDone());
+        from = null;
+        to = null;
+
+        long timeTaken = ((System.currentTimeMillis() - startTime) / 1000) / 60;
+
+        if (log.isDebugEnabled()) {
+            log.debug("Batch done");
+            log.debug("Total no of block processed: " + counter);
+            log.debug("Total no of err blocks: " + errorBlks);
+            log.debug("Agent finished in : " + timeTaken + " min");
+        }
+
+        getAgentListeners().stream().forEach(blockfetchAgentListener -> blockfetchAgentListener.readyForNextBatch());
+        sendPendingRange();
+    }
+
+    private void sendPendingRange() {
+        if (pendingFrom == null)
+            return;
+        log.info("Sending the range set while the previous batch was streaming: {} to {} (bloxbean/yaci#264)", pendingFrom, pendingTo);
+        from = pendingFrom;
+        to = pendingTo;
+        pendingFrom = null;
+        pendingTo = null;
+        sendNextMessage();
+    }
+
+    @Override
+    public boolean isDone() {
+        return currentState == BlockfetchState.Done;
+    }
+
+    public void shutdown() {
+        this.shutDown = true;
+    }
+
+
+    @Override
+    public void reset() {
+        this.currentState = Idle;
+        this.pendingFrom = null;
+        this.pendingTo = null;
+    }
+
+    public void resetPoints(Point from, Point to) {
+        if (currentState != Idle) {
+            this.pendingFrom = from;
+            this.pendingTo = to;
+            return;
+        }
+        this.from = from;
+        this.to = to;
+    }
+}
