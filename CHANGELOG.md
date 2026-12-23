@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.25.1](https://github.com/UVerify-io/uverify-backend/compare/v1.25.0...v1.25.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **test:** bump Yano to 0.1.0-pre22 and cardano-client-lib to 0.8.0-pre8 for the yaci block-fetch fixes ([6a685ba](https://github.com/UVerify-io/uverify-backend/commit/6a685bae88ce32090ce4c0b5e825dc95ea6d94ed))
+* **test:** keep block-fetch ranges set while a batch streams (bloxbean/yaci[#264](https://github.com/UVerify-io/uverify-backend/issues/264)) ([edc2fb9](https://github.com/UVerify-io/uverify-backend/commit/edc2fb9cdede1df24b0ff7761a6973bdd8b3b3e1))
+* **test:** keep the scalus ledger engine on Yano 0.1.0-pre22 ([8d2830e](https://github.com/UVerify-io/uverify-backend/commit/8d2830ebe794c3ea7c983140bb256fa015efae15))
+* **test:** keep Yano's UTXO lag task from racing snapshot restores ([752cb7c](https://github.com/UVerify-io/uverify-backend/commit/752cb7cb8fa255d7d13409a0765ed1dae2dfe4b5))
+
 ## [1.25.0](https://github.com/UVerify-io/uverify-backend/compare/v1.24.3...v1.25.0) (2026-12-13)
 
 
